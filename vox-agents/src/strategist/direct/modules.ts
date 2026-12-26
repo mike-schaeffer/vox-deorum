@@ -24,9 +24,16 @@ const warModule: DirectModule = {
   startTurn: (context, parameters) => upkeep(context, parameters, "renew-mod-lock", { Lock: "Diplomacy" }),
 };
 
+/** Launch nuclear strikes. */
+const nukesModule: DirectModule = {
+  viewTools: ["get-nukes"],
+  orderTools: ["nuke-strike"],
+};
+
 /** Every module. */
 export const directModules: DirectModule[] = [
   viewModule,
   citiesModule,
   warModule,
+  nukesModule,
 ];

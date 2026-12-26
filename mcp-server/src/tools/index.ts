@@ -60,6 +60,8 @@ import createRenewModLockTool from "./direct/renew-mod-lock.js";
 import createFocusArmyTool from "./direct/focus-army.js";
 import createDeclareWarTool from "./direct/declare-war.js";
 import createProposePeaceTool from "./direct/propose-peace.js";
+import createGetNukesTool from "./direct/get-nukes.js";
+import createNukeStrikeTool from "./direct/nuke-strike.js";
 import type { MCPServer } from "../server.js";
 
 // Tool factory configuration - one line per tool
@@ -127,6 +129,8 @@ const toolFactories = {
     focusArmy: createFocusArmyTool,
     declareWar: createDeclareWarTool,
     proposePeace: createProposePeaceTool,
+    getNukes: createGetNukesTool,
+    nukeStrike: createNukeStrikeTool,
 } as const;
  
 // Type for the tools object (inferred from factories)

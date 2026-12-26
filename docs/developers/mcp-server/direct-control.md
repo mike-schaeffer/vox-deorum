@@ -36,6 +36,15 @@ Order tools also take a `Rationale` and the optional source `Turn`. The tools ma
 | `propose-peace` | Offers peace without other terms to an AI civilization, which decides for itself | `Target` |
 | `renew-mod-lock` (host) | Keeps the in-game AI from starting wars and ending friendships, see [the locks](#why-the-mod-needs-locks) | `Lock`: `Diplomacy` |
 
+## Nuclear strikes
+
+| Tool | Does | Key inputs |
+| --- | --- | --- |
+| `get-nukes` | Lists nuclear units, their legal targets, and past strikes | None |
+| `nuke-strike` | Checks a strike and launches it when the player's turn is active | `Target`, `Unit?`, `AllowNewWar?`, `AllowOwnLosses?` |
+
+`nuke-strike` is the only tool that can wait, because units strike only during their player's turn. It gives up after 9 minutes. It checks the blast again before the launch, because other players may have moved. Its log of past strikes is kept in the save data.
+
 ## Rules for a tool
 
 - **Visible facts only.** A tool shows explored tiles, visible units, and met civilizations. A name the player has not met gets the same answer as a name that does not exist. A player can see the land and units of a civilization it has not met. `Direct.knownName` then names it "an unmet civilization".
@@ -51,8 +60,12 @@ A script is the list of files that `directScript` joins, with `helpers.lua` in f
 | `helpers.lua` | Text, players, cities, places, and what a player may see |
 | `catalog.lua`, `technologies.lua`, `resources.lua` | Names and state of game items |
 | `items.lua`, `status.lua` | What an item needs, and one line on anything the player can name |
+| `save-data.lua` | Values that must survive a reload |
 | `permits.lua` | Permits of the mod's locks |
 | `purchase.lua` | Why the game will not sell an item now |
+| `nuke.lua` | The blast check and the launch |
+
+Save data is available only to the engine's Lua, so a script that uses `save-data.lua` needs the [`client` target](bridge.md#choosing-a-target).
 
 ## Why the mod needs locks
 

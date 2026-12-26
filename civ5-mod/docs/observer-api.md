@@ -50,6 +50,7 @@ LuaEvents.VoxDeorumAction(playerID, turn, actionType, summary, rationale)
 | `army-focus`    | Area the army concentrates on               |
 | `war`           | Declaration of war                          |
 | `peace`         | Peace offer and its answer                  |
+| `nuke`          | Nuclear strike                              |
 
 ## Turn Tracking
 

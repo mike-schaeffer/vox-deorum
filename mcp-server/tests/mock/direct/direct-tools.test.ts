@@ -38,6 +38,7 @@ describe('read tools', () => {
     ['getFront', { Civilization: 'Rome' }, ['Rome']],
     ['compareStrength', {}, []],
     ['getBuildOptions', { City: 'Moscow' }, ['Moscow']],
+    ['getNukes', {}, []],
     ['explainItem', { Name: 'Settler' }, ['Settler']],
   ] as const)('%s passes its arguments in script order and returns the text', async (key, args, scriptArgs) => {
     const script = mockScript({ Text: 'report' });
@@ -81,9 +82,32 @@ describe('action tools', () => {
   });
 });
 
+describe('nuke-strike', () => {
+  const args = { PlayerID: 1, Target: 'Rome', Rationale: 'r' };
+  const pending = { Pending: true, Unit: 4, X: 5, Y: 6, Text: 'Strike on Rome.', Summary: 'Nuclear strike on Rome' };
+
+  it('keeps trying until the player can act, through a failed call, and records one action', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const script = mockScript(pending, { Waiting: true });
+    script.mockResolvedValueOnce({ success: false, error: { code: 'DLL_DISCONNECTED', message: 'reloading' } });
+    script.mockResolvedValueOnce({ success: true, result: { Text: 'LAUNCHED.' } });
+    const result = await callToolOnce(getTool('nukeStrike')!, { ...args, AllowNewWar: true });
+    expect(result.Result).toBe('Strike on Rome. LAUNCHED.');
+    expect(script.mock.calls[1]).toEqual([1, 4, 5, 6, true, false]);
+    expect(actionPushes()).toHaveLength(1);
+  });
+
+  it('reports a strike that is no longer legal and records nothing', async () => {
+    mockScript(pending, { Error: 'Not launched: target no longer legal.' });
+    await expect(callToolOnce(getTool('nukeStrike')!, args)).rejects.toThrow('no longer legal');
+    expect(actionPushes()).toHaveLength(0);
+  });
+});
+
 describe('script targets', () => {
   it.each([
     ['declareWar', { Target: 'Rome', Rationale: 'r' }, 'client'],
+    ['getNukes', {}, 'client'],
     ['buyInCity', { City: 'Rome', Item: 'Worker', Rationale: 'r' }, 'client'],
     ['getFront', { Civilization: 'Rome' }, 'gameplay'],
     ['proposePeace', { Target: 'Rome', Rationale: 'r' }, 'gameplay'],
