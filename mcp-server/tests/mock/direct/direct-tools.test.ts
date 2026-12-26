@@ -1,6 +1,6 @@
 /**
  * Tests for the direct-control tools. The Lua boundary is stubbed, so these cover what the server
- * adds: arguments in script order, the game's refusals as errors, and script targets.
+ * adds: arguments in script order, the game's refusals as errors, history records, and script targets.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -37,6 +37,8 @@ describe('read tools', () => {
     ['measureDistance', { To: '3,4' }, ['', '3,4']],
     ['getFront', { Civilization: 'Rome' }, ['Rome']],
     ['compareStrength', {}, []],
+    ['getBuildOptions', { City: 'Moscow' }, ['Moscow']],
+    ['explainItem', { Name: 'Settler' }, ['Settler']],
   ] as const)('%s passes its arguments in script order and returns the text', async (key, args, scriptArgs) => {
     const script = mockScript({ Text: 'report' });
     const result = await callToolOnce(getTool(key)! as ToolBase, { PlayerID: 1, ...args });
@@ -53,8 +55,32 @@ describe('read tools', () => {
   });
 });
 
+describe('action tools', () => {
+  it.each([
+    ['setCityProduction', { City: 'Moscow', Item: 'Settler' }, ['Moscow', 'Settler', 'replace'], 'production'],
+    ['buyInCity', { City: 'Moscow', Item: 'Archer', Currency: 'faith' }, ['Moscow', 'Archer', 'faith'], 'purchase'],
+  ] as const)('%s records the action without a replay message', async (key, args, scriptArgs, actionType) => {
+    const script = mockScript({ Text: 'long text', Summary: 'short' });
+    const result = await callToolOnce(getTool(key)! as ToolBase, { PlayerID: 1, ...args, Rationale: 'because', Turn: 9 });
+    expect(result).toEqual({ Success: true, Result: 'long text' });
+    expect(script.mock.calls[0]).toEqual([1, ...scriptArgs]);
+    const pushes = actionPushes();
+    expect(pushes).toHaveLength(1);
+    expect(pushes[0]).toMatchObject({ playerID: 1, actionType, summary: 'short', rationale: 'because', turn: 9 });
+    // Opponents can read the replay, so no direct action may write to it.
+    expect(pushes[0].replayPrefix).toBeUndefined();
+  });
+
+  it('records nothing when the game refuses', async () => {
+    mockScript({ Error: 'not now' });
+    await expect(callToolOnce(getTool('buyInCity')!, { PlayerID: 1, City: 'Rome', Item: 'Worker', Rationale: 'r' })).rejects.toThrow('not now');
+    expect(actionPushes()).toHaveLength(0);
+  });
+});
+
 describe('script targets', () => {
   it.each([
+    ['buyInCity', { City: 'Rome', Item: 'Worker', Rationale: 'r' }, 'client'],
     ['getFront', { Civilization: 'Rome' }, 'gameplay'],
   ] as const)('%s registers its script in the context it needs', async (key, args, target) => {
     const run = vi.spyOn(bridgeManager, 'executeLuaScript').mockResolvedValue({ success: true, result: true });

@@ -1,5 +1,5 @@
--- Catalog, resources: how to use one, and which are still hidden. Put after technologies.lua.
--- Game rules only.
+-- Catalog, resources: how to use one, and where the player knows it. Put after technologies.lua.
+-- Game rules only, plus the resources the player itself can see on the map.
 
 -- Improvements a Worker builds to work this resource, as {imp = row, tech = id or nil}.
 -- Improvements of other civilizations and those only great people create are left out.
@@ -22,7 +22,8 @@ function Catalog.resourceImprovements(me, row)
 end
 
 -- How to put a resource to use: the improvement, the technology it needs, and when that is.
-function Catalog.resourceUse(me, row)
+-- long = true gives the full technology path; otherwise only the distance.
+function Catalog.resourceUse(me, row, long)
   local team = Teams[me:GetTeam()]
   local imps = Catalog.resourceImprovements(me, row)
   local parts = {}
@@ -33,6 +34,7 @@ function Catalog.resourceUse(me, row)
       local path = Catalog.techPath(me, e.tech)
       local state = me:GetCurrentResearch() == e.tech and "being researched"
         or (#path .. (#path == 1 and " technology away" or " technologies away"))
+      if long then state = Catalog.techState(me, e.tech) end
       s = s .. string.format(", needs %s (%s)", Catalog.rowName(GameInfo.Technologies[e.tech]), state)
     else
       s = s .. ", you can build it now"
@@ -83,4 +85,53 @@ function Catalog.resourceKind(row)
   local u = row and row.ResourceUsage or 0
   if u == 1 then return "strategic" elseif u == 2 then return "luxury" end
   return "bonus"
+end
+
+-- Every tile with this resource that the player has explored and can see the resource on.
+local knownResourcePlots = nil
+-- The known tiles of one resource. The map is read once per call of a tool.
+function Catalog.knownResourceSources(me, resID)
+  if not knownResourcePlots then
+    knownResourcePlots = {}
+    local team = me:GetTeam()
+    for i = 0, Map.GetNumPlots() - 1 do
+      local plot = Map.GetPlotByIndex(i)
+      if plot and plot:IsRevealed(team, false) then
+        local r = plot:GetResourceType(team)
+        if r and r >= 0 then
+          knownResourcePlots[r] = knownResourcePlots[r] or {}
+          table.insert(knownResourcePlots[r], plot)
+        end
+      end
+    end
+  end
+  return knownResourcePlots[resID] or {}
+end
+
+-- Where the player knows this resource is: count, own count, and the nearest to its cities.
+function Catalog.resourceSourcesText(me, row)
+  local plots = Catalog.knownResourceSources(me, row.ID)
+  if #plots == 0 then return "you have not seen it on the map yet; explore and settle new land to find it" end
+  local mine, best, bestDist, bestCity = 0, nil, nil, nil
+  local team = me:GetTeam()
+  local bestOwn = false
+  for _, plot in ipairs(plots) do
+    local own = plot:GetRevealedOwner(team, false) == me:GetID()
+    if own then mine = mine + 1 end
+    local d, city = Direct.nearestOwnCity(me:GetID(), plot:GetX(), plot:GetY())
+    -- Nearest first; on a tie, a tile in your own land.
+    if d and (not bestDist or d < bestDist or (d == bestDist and own and not bestOwn)) then
+      best, bestDist, bestCity, bestOwn = plot, d, city, own
+    end
+  end
+  local text = string.format("you know %d on the map (%d in your land)", #plots, mine)
+  if best then
+    local owner = best:GetRevealedOwner(team, false)
+    local whose = "unclaimed"
+    if owner == me:GetID() then whose = "yours" elseif owner and owner >= 0 then whose = Direct.knownName(me:GetID(), owner) end
+    local imp = best:GetRevealedImprovementType(team, false)
+    text = text .. string.format("; nearest at %d,%d, %s, %s, %d tiles from %s", best:GetX(), best:GetY(), whose,
+      (imp and imp >= 0) and "improved" or "not improved", bestDist, bestCity:GetName())
+  end
+  return text
 end

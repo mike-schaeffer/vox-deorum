@@ -2511,5 +2511,205 @@
         "PlayerID"
       ]
     }
+  },
+  {
+    "name": "get-build-options",
+    "description": "What one of your cities can build right now: units (with strength and range), buildings, wonders and projects, each with turns to complete and the gold or faith price to buy it now. Shows the current production and your gold and faith. Names here are the exact names for set-city-production and buy-in-city.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "PlayerID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 21,
+          "description": "ID of the player"
+        },
+        "City": {
+          "type": "string",
+          "description": "Name of one of your cities"
+        }
+      },
+      "required": [
+        "PlayerID",
+        "City"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "_meta": {
+      "autoComplete": [
+        "PlayerID"
+      ]
+    }
+  },
+  {
+    "name": "explain-item",
+    "description": "Look up anything in the game by name: a unit, building, wonder, project, technology, policy, resource, improvement, promotion or belief, and also a known city or civilization. Shows what it does (Civilopedia text), what it needs, and your status: which of your cities can build it now and in how many turns, and for the others the game's own reason why not; for a technology, how many steps and turns away it is. Use it when an action fails or before you plan around something.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "PlayerID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 21,
+          "description": "ID of the player"
+        },
+        "Name": {
+          "type": "string",
+          "description": "The name as the game shows it, for example Settler, Barracks, Military Science, Iron, Tribute"
+        }
+      },
+      "required": [
+        "PlayerID",
+        "Name"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "_meta": {
+      "autoComplete": [
+        "PlayerID"
+      ]
+    }
+  },
+  {
+    "name": "set-city-production",
+    "description": "Put a unit, building, wonder or project into one of your cities' production queue, after the game checks that the city can build it. Mode \"replace\" clears the queue and builds this now; \"first\" puts it at the front and keeps the rest; \"append\" adds it at the end. Progress on items you replace is kept by the game. The in-game AI picks production again when the queue is empty. Get exact names from get-build-options.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "PlayerID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 21,
+          "description": "ID of the player"
+        },
+        "City": {
+          "type": "string",
+          "description": "Name of one of your cities"
+        },
+        "Item": {
+          "type": "string",
+          "description": "Exact name of the unit, building, wonder or project"
+        },
+        "Mode": {
+          "default": "replace",
+          "description": "Where the item goes in the queue",
+          "type": "string",
+          "enum": [
+            "replace",
+            "first",
+            "append"
+          ]
+        },
+        "Rationale": {
+          "type": "string",
+          "description": "Briefly explain why. You will read this later in your action history"
+        },
+        "Turn": {
+          "default": -1,
+          "description": "Source turn for this action (-1 = use server's current turn)",
+          "type": "number"
+        }
+      },
+      "required": [
+        "PlayerID",
+        "City",
+        "Item",
+        "Rationale"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "_meta": {
+      "autoComplete": [
+        "PlayerID",
+        "Turn"
+      ]
+    }
+  },
+  {
+    "name": "buy-in-city",
+    "description": "Buy a unit, building or project in one of your cities right now with gold or faith, after the game checks that the purchase is allowed and affordable. A unit appears in the city at once. Get prices from get-build-options.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "PlayerID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 21,
+          "description": "ID of the player"
+        },
+        "City": {
+          "type": "string",
+          "description": "Name of one of your cities"
+        },
+        "Item": {
+          "type": "string",
+          "description": "Exact name of the unit, building or project"
+        },
+        "Currency": {
+          "default": "gold",
+          "description": "What to pay with",
+          "type": "string",
+          "enum": [
+            "gold",
+            "faith"
+          ]
+        },
+        "Rationale": {
+          "type": "string",
+          "description": "Briefly explain why. You will read this later in your action history"
+        },
+        "Turn": {
+          "default": -1,
+          "description": "Source turn for this action (-1 = use server's current turn)",
+          "type": "number"
+        }
+      },
+      "required": [
+        "PlayerID",
+        "City",
+        "Item",
+        "Rationale"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "_meta": {
+      "autoComplete": [
+        "PlayerID",
+        "Turn"
+      ]
+    }
+  },
+  {
+    "name": "renew-mod-lock",
+    "description": "Renew a lock that keeps the in-game AI from undoing a player's direct orders. The strategist host calls it at the start of each turn.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "PlayerID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 21,
+          "description": "ID of the player"
+        },
+        "Lock": {
+          "type": "string",
+          "enum": [
+            "Production",
+            "Diplomacy"
+          ],
+          "description": "Which lock"
+        }
+      },
+      "required": [
+        "PlayerID",
+        "Lock"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "_meta": {
+      "autoComplete": [
+        "PlayerID"
+      ]
+    }
   }
 ]

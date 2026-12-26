@@ -77,6 +77,7 @@ describe('turn budgets', () => {
     expect(await toolsAfter(1)).toBeUndefined();
     const last = await toolsAfter(turnBudgets.quiet.steps - 1);
     expect(last).toContain('keep-status-quo');
+    expect(last).toContain('set-city-production');
     expect(last).not.toContain('get-map-area');
   });
 
@@ -97,5 +98,19 @@ describe('turn budgets', () => {
     await supplement(fake, parametersAt(51));
     vi.setSystemTime(Date.now() + turnBudgets.quiet.seconds * 1000);
     expect(await toolsAfter(1)).not.toContain('get-front');
+  });
+});
+
+describe('upkeep', () => {
+  it('runs every turn', async () => {
+    await supplement(fake, parametersAt(50));
+    expect(fake.calls('renew-mod-lock').map(({ args }) => args)).toEqual([
+      { Lock: 'Production' },
+    ]);
+  });
+
+  it('that fails does not stop the turn', async () => {
+    fake.failWith('renew-mod-lock', 'no game');
+    await expect(supplement(fake, parametersAt(50))).resolves.toBeDefined();
   });
 });

@@ -2,11 +2,18 @@
  * @module strategist/direct/module
  *
  * What a module of the direct strategist provides. A module is one ability, such as looking at
- * the map. Its instructions are the partial `prompts/direct/<module>.md`. The strategist only
- * combines the modules, so adding or removing one changes no other.
+ * the map: its tools, and what it adds to the turn before and after the reports. Its instructions
+ * are the partial `prompts/direct/<module>.md`. The strategist only combines the modules, so adding
+ * or removing one changes no other.
  */
 
+import type { VoxContext } from "../../agents/runtime/vox-context.js";
+import { isFailedToolResult } from "../../agents/tools/mcp-tools.js";
+import { createLogger } from "../../utils/logger.js";
+import { extractErrorText, type StrategistParameters } from "../strategy-parameters.js";
 import type { TurnKind } from "./seat-state.js";
+
+const logger = createLogger("DirectModule");
 
 /** What is added after the turn's reports. */
 export interface ModuleReport {
@@ -24,4 +31,16 @@ export interface ModuleReport {
 export interface DirectModule {
   /** Tools that only show the game. They close when a turn must end. */
   viewTools?: string[];
+  /** Tools that give orders or write notes. */
+  orderTools?: string[];
+  /** Do the module's upkeep in the game before the reports are built. */
+  startTurn?(context: VoxContext<StrategistParameters>, parameters: StrategistParameters): Promise<void>;
+}
+
+/** Call an upkeep tool. A failure is logged and the turn goes on, because each turn repeats the upkeep. */
+export async function upkeep(
+  context: VoxContext<StrategistParameters>, parameters: StrategistParameters, tool: string, args: Record<string, unknown> = {}
+): Promise<void> {
+  const result = await context.callTool(tool, args, parameters);
+  if (isFailedToolResult(result)) logger.warn(`${tool} failed on turn ${parameters.turn}: ${extractErrorText(result)}`);
 }

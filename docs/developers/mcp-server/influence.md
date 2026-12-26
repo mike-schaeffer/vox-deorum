@@ -29,6 +29,7 @@ flowchart TD
 | **Flavors and strategies** | `set-flavors`, `unset-flavors`, `set-strategy`, `keep-status-quo` | Flavor values (preference weights) or strategy settings on the caller | At once for preference reads; the next AI decision for new orders | About 10 turns after the last call, unless cleared sooner | Only `FLAVOR_USE_NUKE` crosses | [flavors.md](../../../mcp-server/docs/influence/flavors.md) |
 | **Diplomacy** | `set-persona`, `set-relationship` | Personality fields, or public (visible) and private (hidden) relationship modifiers | Next diplomacy calculation or opinion refresh | Persona until overwritten; modifiers until changed | Through `Estimate*` helpers and cached opinion | [diplomacy.md](../../../mcp-server/docs/influence/diplomacy.md) |
 | **Forced choices** | `set-research`, `set-policy` | Separate queues for technology, policy, and first ideology tenet | Next eligible selection. Players with a strategist mark wait one turn if no usable pick is queued. | Cleared on use | No cross-civ getter | [forced choices](../../../mcp-server/docs/influence/forced-choices.md) |
+| **City orders** | `set-city-production`, `buy-in-city` | One queue or purchase in the caller's city | At once | Until built, while the caller's production lock is renewed | No | [direct-control.md](direct-control.md#cities) |
 | **Pacing** | `pause-game`, `resume-game`, `set-production-mode`, `set-strategist` | A per-player turn pause, the AI-turn cooldown, or the strategist mark | Next turn or AI-turn check | Until reversed | No preference change | [bridge.md](bridge.md) |
 | **Escape hatch** | `lua-executor` | Arbitrary game state | Immediately | Until the script's effects are reversed | Script dependent | [tools.md](tools.md) |
 | **Store-only** | `relay-message`; `set-metadata` except `model-{N}` | A knowledge-store record | Immediately for store readers | Stored for the game session | Other agents only | [event processing](knowledge/events.md) |
@@ -40,7 +41,9 @@ Vox Deorum layers preferences onto the AI that already runs each civilization. A
 - **Reach:** one preference change flows into every subsystem the game already wires together, including city specialization, technology and policy choice, diplomacy, and military production.
 - **Altitude:** the agent works with strategic intent, leaving unit and build scripting to the game.
 
-The effect arrives indirectly: a tool writes a preference, and the game applies it on its own update cycle, so some changes land at once and others wait for the next reevaluation. The tables below record that delay for each family.
+A strategist can also give single orders on top of its steering. [Direct control](direct-control.md) is that optional layer: each order is a move a human player could make, and the in-game AI still carries out the rest.
+
+The effect of steering arrives indirectly: a tool writes a preference, and the game applies it on its own update cycle, so some changes land at once and others wait for the next reevaluation. The tables below record that delay for each family.
 
 ## The kinds of steering
 

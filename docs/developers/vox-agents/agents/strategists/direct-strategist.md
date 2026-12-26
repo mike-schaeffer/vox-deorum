@@ -1,6 +1,6 @@
 # Direct strategist
 
-`direct-strategist` plays like `simple-strategist` and also has [direct controls](../../../mcp-server/direct-control.md): it looks at the map and at its rivals as a human player does. This page is for developers who change how it spends a turn or who add an ability.
+`direct-strategist` plays like `simple-strategist` and also has [direct controls](../../../mcp-server/direct-control.md): it looks at the map as a human player does and gives single orders. This page is for developers who change how it spends a turn or who add an ability.
 
 Choose it for a seat with `"strategist": "direct-strategist"`, or as "Direct Control LLM Strategist" in the game setup. Other strategists are not affected by it.
 
@@ -11,6 +11,7 @@ Each ability is a module. A `DirectModule` (`src/strategist/direct/module.ts`) n
 | Module | Gives the strategist |
 | --- | --- |
 | View | The map, distances, a rival's front, and a comparison of strength |
+| Cities | Build options, production, and purchases |
 
 To add an ability:
 
@@ -24,7 +25,7 @@ To add an ability:
 VoxPlayer
  └── DirectStrategist
       ├── getInitialMessages: the simple strategist's reports
-      │     + turn supplement: failed calls
+      │     + turn supplement: upkeep of the modules, failed calls, reports of the modules
       ├── steps: tools of the modules
       └── set-flavors, set-strategy, or keep-status-quo ends the turn
 ```

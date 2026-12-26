@@ -45,6 +45,8 @@ LuaEvents.VoxDeorumAction(playerID, turn, actionType, summary, rationale)
 | `flavors`       | AI flavor preference changes                |
 | `unset-flavors` | Custom flavors cleared (revert to defaults) |
 | `status-quo`    | Decision to maintain current direction      |
+| `production`    | City production order                       |
+| `purchase`      | Purchase in a city                          |
 
 ## Turn Tracking
 

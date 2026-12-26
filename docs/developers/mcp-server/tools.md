@@ -12,7 +12,7 @@ The registry in `mcp-server/src/tools/index.ts` holds the MCP tool factories. Ea
 | **Database-query** | "what does this game thing do?" | the [game database](database/overview.md) |
 | **Knowledge-query** | "what is happening in _this_ game right now?" | the per-game [knowledge store](knowledge/overview.md) |
 | **Action** | changes the game rather than reads it | the AI, the knowledge store, or the game itself |
-| **Direct control** | shows what a human player sees | the game ([direct-control.md](direct-control.md)) |
+| **Direct control** | shows what a human player sees and gives the orders a human player gives | the game ([direct-control.md](direct-control.md)) |
 | **Newspaper publication** | stores and retrieves issues and checkpoints | the [newspaper archive](../vox-agents/newspaper/editorial/live.md#newspaper-publication-tools) |
 | **Game control** | paces the game | the bridge's pause controls ([bridge.md](bridge.md)) |
 
@@ -31,7 +31,7 @@ See [database queries](database/overview.md#database-query-tools) for the search
 
 **Game-control tools** (`pause-game`, `resume-game`, `set-production-mode`) do not change the game world at all. They change when it runs, which is how an agent buys itself time to think. `set-strategist` marks a player as run by a strategist. The mark is not saved with the game and counts only while the client that set it stays connected.
 
-**Direct-control tools** show what a player could see on screen. [direct-control.md](direct-control.md) lists them and their rules.
+**Direct-control tools** show what a player could see on screen and give single orders. [direct-control.md](direct-control.md) lists them and their rules.
 
 ## Recorded reports
 

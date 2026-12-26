@@ -20,12 +20,13 @@ flowchart TB
     BR --> CAP["Capture pipeline<br/>Render:* events"]
 ```
 
-Three Lua files carry the hooks and scripts described here:
+Four Lua files carry the hooks and scripts described here:
 
 | Script | Loaded as | Role |
 | --- | --- | --- |
 | `Lua/VoxDeorumTest.lua` | `InGameUIAddin` | Reference observer for the events below, and the forwarder for render events. |
 | `Lua/VoxDeorumReference.lua` | Client include | Registers `VoxDeorumReferenceTooltips` when the MCP server includes it. |
+| `Lua/VoxDeorumProductionLock.lua` | `InGameUIAddin` | Keeps the in-game AI from replacing a directly controlled player's production. |
 | `Mapscripts/Vox_Deorum.lua` | `MapScript` | Reproducible research map. Runs once at world generation. |
 
 The interactive screens are documented on their own pages ([diplomacy-panel.md](diplomacy-panel.md), [deal-screen.md](deal-screen.md)).
@@ -37,7 +38,7 @@ When an agent decides something (a strategy shift, a research pick, a relationsh
 | Event | Carries | Fired by |
 | --- | --- | --- |
 | `LuaEvents.VoxDeorumPlayerInfo(playerID, aiLabel)` | The model and strategist running a player, for example `"deepseek-r1 / simple-strategist"`. | `setPlayerInfo` |
-| `LuaEvents.VoxDeorumAction(playerID, turn, actionType, summary, rationale)` | One strategic action, tagged with the turn it happened on and a category: `strategy`, `research`, `policy`, `relationship`, `persona`, `flavors`, `unset-flavors`, or `status-quo`. | `registerAction` |
+| `LuaEvents.VoxDeorumAction(playerID, turn, actionType, summary, rationale)` | One strategic action, tagged with the turn it happened on and a category: `strategy`, `research`, `policy`, `relationship`, `persona`, `flavors`, `unset-flavors`, `status-quo`, or a [direct order](../mcp-server/direct-control.md), listed in the [observer API](../../../civ5-mod/docs/observer-api.md). | `registerAction` |
 
 These two events are the **observer API**: any in-game mod can subscribe to them to watch the AI think. `VoxDeorumTest.lua` subscribes to both and prints them to `Lua.log`, the game's Lua log. It is a deliberately minimal reference listener that demonstrates the contract richer observer mods build on. Both functions are registered with the `client` script target because UI addins listen for their events.
 
@@ -110,6 +111,20 @@ The script loads Community Patch's `InfoTooltipInclude` and `TechHelpInclude`, w
 | `project` | `GetHelpTextForProject` in general-info mode, with its leading name line removed. |
 
 **General-info mode** leaves out player- and city-specific details, so every seat gets the same reference text. In this mode, Vox Deorum's building tooltip also ignores the active civilization and trade modifier; a unique building still describes its own civilization's abilities, such as the Candi's unique luxuries.
+
+## The direct-control locks
+
+An AI-controlled player's in-game AI acts at the start of each turn, after the strategist decided. A lock keeps it from undoing the [orders](../mcp-server/direct-control.md) of a directly controlled player. It is a standalone Lua addin that does nothing for a player without a lock.
+
+| Function | Arguments | Returns |
+| --- | --- | --- |
+| `VoxDeorumProductionLock` | `playerID`, and `true` to renew, `false` to release, or nothing to read | `Active`, and `Lines` that say what the lock did before the latest turn |
+
+A lock registers its functions when the MCP server fires its `VoxDeorum<Name>LockRegister` event after a first `INVALID_FUNCTION`. Registering them while the addin loads would crash the game, as with the reference tooltips. A lock lasts three turns of its player after each renewal and is kept in the save.
+
+A headless game loads no addins, and its `LuaEvents` do nothing. The registration script then gives the lock's events a working implementation and includes the lock's file, so the lock starts with its first renewal instead of with the game.
+
+**Production.** While the game processes the start of the player's turn, the addin answers the `CityCanTrain`, `CityCanConstruct`, `CityCanCreate`, and `CityCanMaintain` events so that a city can choose only the item its queue expects next. After production it puts back the part of the queue that the AI cleared. A strategist's tool that runs in that time holds a permit through `VoxDeorumProductionLockPermit`. The game asks these events very often, so the handlers listen only while a lock is on.
 
 ## The map script
 

@@ -163,6 +163,24 @@ function Direct.findCity(viewerID, spec)
   return partial
 end
 
+-- Find one of the viewer's own cities.
+function Direct.findOwnCity(viewerID, spec)
+  local city = Direct.findCity(viewerID, spec)
+  if city and city:GetOwner() == viewerID then return city end
+  local s = Direct.lower(Direct.trim(spec))
+  for c in Players[viewerID]:Cities() do
+    if string.find(Direct.lower(c:GetName()), s, 1, true) then return c end
+  end
+  return nil
+end
+
+-- The names of the player's cities, for messages.
+function Direct.ownCityNames(viewerID)
+  local names = {}
+  for c in Players[viewerID]:Cities() do table.insert(names, c:GetName()) end
+  return table.concat(names, ", ")
+end
+
 -- The player's city nearest to a place. Returns distance and city, or nil when the player has no city.
 function Direct.nearestOwnCity(viewerID, x, y)
   local best, bestCity = nil, nil
@@ -194,6 +212,22 @@ Direct.STRENGTH = { [0] = "Pathetic", [1] = "Weak", [2] = "Poor", [3] = "Average
 -- The game's word for a strength comparison.
 function Direct.strengthName(v) return Direct.STRENGTH[v] or "Unknown" end
 
+-- Find a unit, building or project by display name or by Type (e.g. UNIT_NUCLEAR_MISSILE).
+-- Returns kind ("Unit"/"Building"/"Project"), id, display name.
+function Direct.findItem(spec)
+  local s = Direct.lower(Direct.trim(spec))
+  if s == "" then return nil end
+  local sets = { { "Unit", GameInfo.Units }, { "Building", GameInfo.Buildings }, { "Project", GameInfo.Projects } }
+  for _, set in ipairs(sets) do
+    for row in set[2]() do
+      if Direct.lower(row.Type) == s or Direct.lower(Direct.text(row.Description)) == s then
+        return set[1], row.ID, Direct.text(row.Description)
+      end
+    end
+  end
+  return nil
+end
+
 -- The display name of a unit type.
 function Direct.unitName(unit)
   local info = GameInfo.Units[unit:GetUnitType()]
@@ -224,4 +258,10 @@ function Direct.cityStrength(city) return math.floor(city:GetStrengthValue() / 1
 function Direct.cityHealth(city)
   local max = city:GetMaxHitPoints()
   return Direct.hpPercent(max - city:GetDamage(), max)
+end
+
+-- A game constant, or the fallback when the game does not define it.
+function Direct.enum(tbl, key, fallback)
+  if tbl and tbl[key] ~= nil then return tbl[key] end
+  return fallback
 end

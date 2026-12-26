@@ -2,7 +2,7 @@
 
 Strategists are the agents that play the game. Each turn (or as often as pacing allows), a strategist reads its civilization's situation and steers it: grand strategy, research, policies, diplomatic stances, and AI flavors. It does this through the [MCP server's action tools](../../../mcp-server/tools.md).
 
-Strategists do not move units or manage cities. The game's own AI keeps doing that. A strategist's choices act as _influence_ on the in-game AI (see [influence.md](../../../mcp-server/influence.md)), like a leader setting priorities for their generals.
+Strategists do not move units, and only the [direct strategist](direct-strategist.md) manages cities. The game's own AI does the rest. A strategist's choices act as _influence_ on the in-game AI (see [influence.md](../../../mcp-server/influence.md)), like a leader setting priorities for their generals.
 
 ```
 StrategistSession (one game)
@@ -19,7 +19,7 @@ Strategists bear the consequences of inaction. When a strategist has a chance to
 | [Game session](game-session.md) | Starting a game, session configs, repeated games, crash recovery. |
 | [Player loop](player-loop.md) | What happens each turn for one seat: pacing, event windows, and saved state. |
 | [Human control](human-control.md) | Letting a person play a seat through the same controls the LLM uses. |
-| [Direct strategist](direct-strategist.md) | A strategist that looks at the map and at rivals as a human player does. |
+| [Direct strategist](direct-strategist.md) | A strategist that also sees and orders what a human player does with a click. |
 | [Evaluator strategist](evaluator-strategist.md) | A strategist that decides with one evaluation call instead of a chat. |
 | [Evaluator trimming](evaluator-trimming.md) | How that strategist's input is shortened to fit the model. |
 

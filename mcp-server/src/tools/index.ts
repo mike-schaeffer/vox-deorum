@@ -52,6 +52,11 @@ import createGetMapAreaTool from "./direct/get-map-area.js";
 import createMeasureDistanceTool from "./direct/measure-distance.js";
 import createGetFrontTool from "./direct/get-front.js";
 import createCompareStrengthTool from "./direct/compare-strength.js";
+import createGetBuildOptionsTool from "./direct/get-build-options.js";
+import createExplainItemTool from "./direct/explain-item.js";
+import createSetCityProductionTool from "./direct/set-city-production.js";
+import createBuyInCityTool from "./direct/buy-in-city.js";
+import createRenewModLockTool from "./direct/renew-mod-lock.js";
 import type { MCPServer } from "../server.js";
 
 // Tool factory configuration - one line per tool
@@ -111,6 +116,11 @@ const toolFactories = {
     measureDistance: createMeasureDistanceTool,
     getFront: createGetFrontTool,
     compareStrength: createCompareStrengthTool,
+    getBuildOptions: createGetBuildOptionsTool,
+    explainItem: createExplainItemTool,
+    setCityProduction: createSetCityProductionTool,
+    buyInCity: createBuyInCityTool,
+    renewModLock: createRenewModLockTool,
 } as const;
  
 // Type for the tools object (inferred from factories)

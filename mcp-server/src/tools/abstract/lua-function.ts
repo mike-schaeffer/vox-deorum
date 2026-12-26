@@ -1,4 +1,5 @@
 import { LuaFunction } from "../../bridge/lua-function.js";
+import type { LuaTarget } from "../../bridge/protocol.js";
 import { ToolBase } from "../base.js";
 import * as z from "zod";
 
@@ -25,6 +26,11 @@ export abstract class LuaFunctionTool<TResult = any> extends ToolBase {
    * Path to the Lua script file relative to the lua/ directory, or a list of files to join (optional if script is provided)
    */
   protected readonly scriptFile?: string | string[];
+
+  /**
+   * The Lua context the script runs in
+   */
+  protected readonly target: LuaTarget = "gameplay";
 
   /**
    * The LuaFunction instance used to execute the script
@@ -65,11 +71,13 @@ export abstract class LuaFunctionTool<TResult = any> extends ToolBase {
         this.function = LuaFunction.fromFile(
           this.scriptFile,
           "default-func-" + this.name,
-          this.arguments
+          this.arguments,
+          undefined,
+          this.target
         );
       } else if (this.script) {
         // Use direct constructor for inline scripts
-        this.function = new LuaFunction("default-func-" + this.name, this.arguments, this.script);
+        this.function = new LuaFunction("default-func-" + this.name, this.arguments, this.script, this.target);
       } else {
         throw new Error(`${this.name}: Either 'script' or 'scriptFile' must be provided`);
       }

@@ -1,8 +1,12 @@
 # mcp-server: Direct Control
 
-Direct-control tools show an agent what a human player sees on screen. This page is for developers who add such a tool. The [direct strategist](../vox-agents/agents/strategists/direct-strategist.md) is the only built-in agent that uses them.
+Direct-control tools show an agent what a human player sees on screen, and give it orders that a human player gives with a click. They are for developers who add such a tool or who want to know what keeps the in-game AI from undoing an order.
+
+They are an optional layer over the [steering tools](influence.md). The in-game AI still moves units, places citizens, and handles everything no order covers. The [direct strategist](../vox-agents/agents/strategists/direct-strategist.md) is the only built-in agent that uses them.
 
 The tools live in `mcp-server/src/tools/direct/`, with their scripts in `mcp-server/lua/direct/`. Every tool takes a `PlayerID`, which the agent layer fills in, and returns `Success` with a text `Result`. A refusal is a tool error that names the game's reason.
+
+Order tools also take a `Rationale` and the optional source `Turn`. The tools marked "host" are called by the strategist's code at the start of a turn and not by the model.
 
 ## Map and rivals
 
@@ -13,11 +17,23 @@ The tools live in `mcp-server/src/tools/direct/`, with their scripts in `mcp-ser
 | `get-front` | Lists a civilization's known cities, nearest first, with defense, nearby forces, and warmonger penalty | `Civilization` |
 | `compare-strength` | Compares every met civilization with the player | None |
 
+## Cities
+
+| Tool | Does | Key inputs |
+| --- | --- | --- |
+| `get-build-options` | Lists what a city can build or buy now, with turns and prices | `City` |
+| `explain-item` | Says what a named item does and needs, and why a city cannot build it | `Name` |
+| `set-city-production` | Queues a unit, building, wonder, or project | `City`, `Item`, `Mode?`: `replace` (default), `first`, or `append` |
+| `buy-in-city` | Buys an item at once | `City`, `Item`, `Currency?`: `gold` or `faith` |
+| `renew-mod-lock` (host) | Keeps the in-game AI from replacing the queues, see [the locks](#why-the-mod-needs-locks) | `Lock`: `Production` |
+
 ## Rules for a tool
 
 - **Visible facts only.** A tool shows explored tiles, visible units, and met civilizations. A name the player has not met gets the same answer as a name that does not exist. A player can see the land and units of a civilization it has not met. `Direct.knownName` then names it "an unmet civilization".
+- **Legal moves only.** Each script asks the game first, through checks such as `CanTrain` or `CanDeclareWar`. A tool never sets a result the game would refuse to a human player.
+- **One history record.** Every order is recorded with its rationale and raised as a `VoxDeorumAction` event. It gets no replay message, because opponents can read the replay log.
 
-`DirectTextTool` in `direct-tool.ts` runs a script on top of `LuaFunctionTool`. To add a tool, write its script, extend the class, and register the factory in `src/tools/index.ts`.
+`DirectTextTool` and `DirectActionTool` in `direct-tool.ts` implement these rules on top of `LuaFunctionTool` and `ActionTool`. To add a tool, write its script, extend one of the two classes, and register the factory in `src/tools/index.ts`.
 
 A script is the list of files that `directScript` joins, with `helpers.lua` in front. Name only the shared files the script uses:
 
@@ -25,3 +41,23 @@ A script is the list of files that `directScript` joins, with `helpers.lua` in f
 | --- | --- |
 | `helpers.lua` | Text, players, cities, places, and what a player may see |
 | `catalog.lua`, `technologies.lua`, `resources.lua` | Names and state of game items |
+| `items.lua`, `status.lua` | What an item needs, and one line on anything the player can name |
+| `permits.lua` | Permits of the mod's locks |
+| `purchase.lua` | Why the game will not sell an item now |
+
+## Why the mod needs locks
+
+An AI-controlled seat keeps its in-game AI, which acts at the start of each of the player's turns, after the strategist gave its orders. Without protection it undoes them:
+
+- Cities choose their production again when a war starts or ends, when a strategy changes, and when their specialization changes. The new choice clears the queue.
+
+An addin in the mod stops that for directly controlled players.
+[The mod guide](../civ5-mod/lua-hooks.md#the-direct-control-locks) describes how.
+
+A lock is a lease. Each renewal lasts three turns of the player, and the lock lapses without one. A save that is continued without the strategist, or a seat whose [pacing](../vox-agents/agents/strategists/player-loop.md) skips more than three turns, therefore returns to the in-game AI. There is nothing to switch off.
+
+A lock can be on while the strategist works, because it decides between the player's turns. A script therefore needs a permit from `permits.lua`, which works only in the `client` target:
+
+- `Direct.withProductionPermit` for a check or a change of what a city builds.
+
+`mcp-server/src/utils/lua/mod-locks.ts` calls the locks. A player's turn goes on when the mod does not answer.

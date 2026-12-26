@@ -11,6 +11,7 @@ export const strategist = agentRegistry.get<StrategistParameters>('direct-strate
 /** A context in which every tool that the host calls for a turn answers. */
 export function directContext(): FakeVoxContext {
   const fake = createFakeVoxContext();
+  fake.respondWith('renew-mod-lock', { Active: true });
   fake.modelOverrides = { default: { provider: 'mock', name: 'mock' } as any };
   return fake;
 }

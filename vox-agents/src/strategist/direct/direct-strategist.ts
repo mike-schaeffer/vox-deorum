@@ -1,8 +1,8 @@
 /**
  * @module strategist/direct/direct-strategist
  *
- * A strategist that can also look at the game as a human player does. What it can do comes from its
- * modules (`modules.ts`); this class combines them and keeps a turn short.
+ * A strategist that also gives orders a human player gives. What it can order comes from its modules
+ * (`modules.ts`); this class combines them and keeps a turn short.
  * The in-game AI keeps the tactics and follows the strategy, as it does for the other strategists.
  */
 
@@ -13,6 +13,7 @@ import { fileMode } from "../../knowledge/directions.js";
 import { SimpleStrategist } from "../agents/simple-strategist.js";
 import type { StrategistParameters } from "../strategy-parameters.js";
 import { recordFailedCalls } from "./failed-calls.js";
+import type { DirectModule } from "./module.js";
 import { directModules } from "./modules.js";
 import { seatState, type TurnKind } from "./seat-state.js";
 import { buildTurnSupplement, settleTurnSupplement } from "./turn-supplement.js";
@@ -26,6 +27,11 @@ export const turnBudgets: Record<TurnKind, { steps: number; seconds: number }> =
   eventful: { steps: 6, seconds: 120 },
 };
 
+/** The names of all tools of a module. */
+function toolNames(module: DirectModule): string[] {
+  return [...module.viewTools ?? [], ...module.orderTools ?? []];
+}
+
 /** Strategist with direct controls. */
 export class DirectStrategist extends SimpleStrategist {
   // @ts-expect-error - narrowing parent literal type to a different literal
@@ -35,7 +41,7 @@ export class DirectStrategist extends SimpleStrategist {
   override readonly displayName = "Direct Control LLM Strategist";
 
   // @ts-expect-error - narrowing parent literal type to a different literal
-  override readonly description = "Sets the strategy and looks at the map and rivals first";
+  override readonly description = "Sets the strategy, looks at the map and rivals, and gives the orders a human player gives";
 
   /** Get the system prompt. */
   public override async getSystem(parameters: StrategistParameters, _input: unknown, context: VoxContext<StrategistParameters>): Promise<string> {
@@ -55,7 +61,7 @@ export class DirectStrategist extends SimpleStrategist {
 
   /** Add the tools of the modules to the strategic ones. */
   public override getActiveTools(parameters: StrategistParameters): string[] {
-    return [...(super.getActiveTools(parameters) ?? []), ...directModules.flatMap(({ viewTools }) => viewTools ?? [])];
+    return [...(super.getActiveTools(parameters) ?? []), ...directModules.flatMap(toolNames)];
   }
 
   /** Limit the turn by its kind. The files quota does not raise the limit, because the game waits for the turn. */
