@@ -33,11 +33,13 @@ import {
 } from "../../diplomacy/deal/deal.js";
 import {
   formatDealTermsByDirection,
+  formatItemLabel,
   formatPromiseLabel,
   itemTypeLabel,
 } from "../../../../mcp-server/dist/diplomacy/deals/deal-format.js";
 import { deriveProposalOutcomes } from "../../diplomacy/deal/deal-reduce.js";
 import { civNameFor } from "../../diplomacy/transcript/transcript-utils.js";
+import { trackOneSidedDeal } from "../../strategist/direct/plans.js";
 import {
   resolveLedger,
   formatResolutionErrors,
@@ -280,6 +282,24 @@ export function summarizeMove(move: NegotiatorMove, thread: EnvoyThread): string
 }
 
 /**
+ * After a deal in which our side gave something for nothing in return, leave the strategist a task to
+ * check on it. A failure is logged and never undoes the accepted deal.
+ */
+function followUpDeal(
+  context: VoxContext<StrategistParameters>, parameters: StrategistParameters, thread: EnvoyThread, { messageID, deal }: ActiveProposalContext
+): void {
+  const { agentID, counterpartID } = endpoints(thread);
+  const items = deal.items ?? [];
+  const gave = items.filter((item) => item.fromPlayerID === agentID);
+  if (gave.length === 0 || gave.length < items.length || deal.promises?.length) return;
+  try {
+    trackOneSidedDeal(context, parameters, messageID, civNameFor(thread)(counterpartID), gave.map(formatItemLabel).join(", "));
+  } catch (error) {
+    logger.warn(`Could not add a follow-up task for deal #${messageID}`, { error });
+  }
+}
+
+/**
  * Build the negotiator's three terminal tools. Each reads the live `NegotiatorInput` from
  * `context.currentInput` (set by VoxContext.execute for this agent run), writes its move
  * through the durable store, and records the chosen move on `input.outcome` for the loop.
@@ -312,7 +332,7 @@ export function createNegotiatorTerminalTools(context: VoxContext<StrategistPara
           .string()
           .describe("One single sentence the diplomat will voice to the counterpart, conveying the acceptance."),
       }),
-      execute: async (args, _parameters, options) => {
+      execute: async (args, parameters, options) => {
         const ni = input();
         if (!ni) return "No negotiation context is active.";
         const claimed = claimStep(options, "accept-deal");
@@ -340,6 +360,7 @@ export function createNegotiatorTerminalTools(context: VoxContext<StrategistPara
             proposalMessageID: ni.activeProposal.messageID,
             enact,
           };
+          if (enact.enacted) followUpDeal(context, parameters, ni.thread, ni.activeProposal);
           return `Accepted proposal #${ni.activeProposal.messageID} ${
             enact.enacted
               ? "(enacted)."

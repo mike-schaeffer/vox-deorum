@@ -11,7 +11,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { installMockMcpClient, structuredResult } from '../../../helpers/mock-mcp-client.js';
 import { transcriptRow, emptySideRange } from '../../../helpers/diplomacy-fixtures.js';
-import { createFakeVoxContext } from '../../../helpers/fake-vox-context.js';
+import { createFakeVoxContext, makeStrategistParameters } from '../../../helpers/fake-vox-context.js';
 import type { EnvoyThread } from '../../../../src/types/index.js';
 
 vi.mock('../../../../src/agents/mcp/mcp-client.js', async () => {
@@ -31,6 +31,7 @@ import {
 } from '../../../../src/envoy/context/negotiator-utils.js';
 import { sessionRegistry } from '../../../../src/agents/runtime/session-registry.js';
 import { buildGameContextMessages } from '../../../../src/strategist/strategy-parameters.js';
+import { createPlanTools } from '../../../../src/strategist/direct/plans.js';
 import { recordsDirections } from '../../../../src/knowledge/directions.js';
 import { cacheBreakpoint } from '../../../../src/agents/models/cache-breakpoint.js';
 import { enableFileMode, openTempRecords, recordableState, recordParameters, type TempRecords } from '../../knowledge/directions-fixtures.js';
@@ -162,6 +163,32 @@ describe('accept-deal', () => {
     // Message is recorded as the deal-accept row's Content so the UI surfaces it as the reply.
     expect(mcp.calls('enact-agent-deal')[0]!.args).toMatchObject({ ProposalMessageID: 7, AccepterID: 3, Content: 'We have an accord.' });
     expect(msg).toContain('Accepted proposal #7');
+  });
+
+  it.each([
+    ['adds a task to check on an enacted deal that gives something for nothing', 'gift', 1],
+    ['adds no task when the counterpart gives something back', 'trade', 0],
+  ])('%s', async (_name, kind, tasks) => {
+    const temp = openTempRecords();
+    try {
+      const gift = { fromPlayerID: 3, toPlayerID: 1, itemType: 'GOLD' as const, amount: 30 };
+      const back = { fromPlayerID: 1, toPlayerID: 3, itemType: 'GOLD_PER_TURN' as const, amount: 2 };
+      const deal = { version: 1 as const, items: kind === 'gift' ? [gift] : [gift, back], promises: [] };
+      setOpenProposal(7, 1, deal as any);
+      mcp.respondWith('enact-agent-deal', structuredResult({ EnactedMessageID: 9, AcceptMessageID: 8, AlreadyEnacted: false, Enacted: true, Turn: 5 }));
+      const fake = enableFileMode(createFakeVoxContext(), temp.store, undefined, { game: 'write', shared: {} });
+      const parameters = makeStrategistParameters({ turn: 5, playerID: 3 });
+      fake.setBaseParameters(parameters);
+      fake.currentInput = negotiatorInput({ activeProposal: { messageID: 7, deal } });
+      await run(createPlanTools(fake.asContext())['update-plan'], { Horizon: 'Long', Plan: 'Win by science.', Reason: 'Start' });
+
+      const msg = await run(createNegotiatorTerminalTools(fake.asContext())['accept-deal'], { Rationale: 'A gift.', Message: 'Take it.' });
+
+      expect(msg).toContain('(enacted)');
+      expect(JSON.parse(Buffer.from(temp.store.readFile('game/plan.json')!).toString('utf8')).tasks).toHaveLength(tasks);
+    } finally {
+      temp.dispose();
+    }
   });
 
   it('refuses to accept when no deal is on the table', async () => {

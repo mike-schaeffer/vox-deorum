@@ -8,6 +8,7 @@ import type { ModelMessage } from 'ai';
 import { decide, directContext, parametersAt, playTurn, step, strategist, supplement } from './direct-fixtures.js';
 import { turnBudgets } from '../../../../src/strategist/direct/direct-strategist.js';
 import type { FakeVoxContext } from '../../../helpers/fake-vox-context.js';
+import { enableFileMode, openTempRecords } from '../../knowledge/directions-fixtures.js';
 
 let fake: FakeVoxContext;
 
@@ -116,5 +117,36 @@ describe('upkeep', () => {
     fake.failWith('renew-mod-lock', 'no game');
     fake.failWith('advance-research-goal', 'no game');
     await expect(supplement(fake, parametersAt(50))).resolves.toBeDefined();
+  });
+});
+
+describe('modules that need notes', () => {
+  const noteTools = ['update-plan', 'plan-tasks'];
+
+  it('are left out for a seat without writable notes', async () => {
+    const parameters = parametersAt(50);
+    const tools = await strategist.getRunTools(parameters, undefined, fake.asContext());
+    const prompt = await strategist.getSystem(parameters, undefined, fake.asContext());
+    for (const name of noteTools) {
+      expect(tools).not.toContain(name);
+      expect(prompt).not.toContain(name);
+    }
+    expect(strategist.getExtraTools(fake.asContext())).toEqual({});
+  });
+
+  it('work for a seat with writable notes', async () => {
+    const temp = openTempRecords();
+    try {
+      enableFileMode(fake, temp.store, undefined, { game: 'write', shared: {} });
+      const parameters = parametersAt(50);
+      const tools = await strategist.getRunTools(parameters, undefined, fake.asContext());
+      const prompt = await strategist.getSystem(parameters, undefined, fake.asContext());
+      for (const name of noteTools) {
+        expect(tools).toContain(name);
+        expect(prompt).toContain(name);
+      }
+    } finally {
+      temp.dispose();
+    }
   });
 });

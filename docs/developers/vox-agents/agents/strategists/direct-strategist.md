@@ -4,6 +4,8 @@
 
 Choose it for a seat with `"strategist": "direct-strategist"`, or as "Direct Control LLM Strategist" in the game setup. Other strategists are not affected by it.
 
+Turn the seat's game notes on (`"files": { "game": true }`, see [workspace files](../../workspace/files.md)) to give it the modules marked "needs notes" below. Without notes, their tools and instructions are left out.
+
 ## Modules
 
 Each ability is a module. A `DirectModule` (`src/strategist/direct/module.ts`) names its tools and can add a report to the turn. Its instructions are the partial `prompts/direct/<module>.md`. The strategist only combines the modules.
@@ -17,6 +19,7 @@ Each ability is a module. A `DirectModule` (`src/strategist/direct/module.ts`) n
 | Research | A technology goal several steps away |
 | Brief | The turn brief with its alerts |
 | Review | A review of the whole position when something important changed |
+| Plans (needs notes) | Written plans and tasks |
 
 To add an ability:
 
@@ -40,7 +43,7 @@ The turn supplement (`src/strategist/direct/turn-supplement.ts`) is the last mes
 | Kind | When | Steps | Seconds |
 | --- | --- | --- | --- |
 | Quiet | None of the cases below | 4 | 60 |
-| Eventful | The brief has an urgent alert, or a call failed last turn | 6 | 120 |
+| Eventful | The brief has an urgent alert, a planned task is due, or a call failed last turn | 6 | 120 |
 | Review | First turn of a session, a new era, a change in cities, wars, or known civilizations, or 10 turns after the last review | 8 | 180 |
 
 The game waits for the strategist, so a turn must end. On the last step, and on the first step after the time is up, the view tools are closed. All other tools stay open. The time is checked between steps, so a step that is already running finishes first.
@@ -55,3 +58,19 @@ Failed calls of a turn appear at the start of the next one with the game's reaso
 ## Watched names
 
 Names written as `[[Name]]` in any of the seat's notes except the journal go to `get-turn-brief`, which reports the status of each. The newest notes come first, up to 15 names.
+
+## Plans
+
+`src/strategist/direct/plans.ts` keeps three levels in the seat's game notes:
+
+| Level | Tool | Content |
+| --- | --- | --- |
+| Long-term | `update-plan` | The whole game |
+| Mid-term | `update-plan` | The next 10 to 30 turns, with a turn to review it by |
+| Tasks | `plan-tasks` | Concrete steps, each with an optional condition and an optional deadline |
+
+The host asks `check-plan-triggers` every turn which conditions are met, such as a researched technology or a number of units. Those tasks and the ones past their deadline are listed as due. A condition that the game cannot check never makes a task due.
+
+`game/plan.json` holds the plans and `game/plan.md` is a copy for the seat's other agents. Every change also adds a line with its reason to the journal. All of them are ordinary note commits, so [a reload rewinds them](../../workspace/store.md).
+
+When the seat's negotiator accepts a deal in which the seat gives something and gets nothing, it adds a task to check on the deal after 10 turns.

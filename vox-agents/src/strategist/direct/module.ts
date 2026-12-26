@@ -7,6 +7,7 @@
  * or removing one changes no other.
  */
 
+import type { Tool } from "ai";
 import type { VoxContext } from "../../agents/runtime/vox-context.js";
 import { isFailedToolResult } from "../../agents/tools/mcp-tools.js";
 import { createLogger } from "../../utils/logger.js";
@@ -33,6 +34,10 @@ export interface DirectModule {
   viewTools?: string[];
   /** Tools that give orders or write notes. */
   orderTools?: string[];
+  /** Whether the module works only for a seat with writable notes. */
+  needsNotes?: boolean;
+  /** Create the tools that are not MCP tools. */
+  createTools?(context: VoxContext<StrategistParameters>): Record<string, Tool>;
   /** Do the module's upkeep in the game before the reports are built. */
   startTurn?(context: VoxContext<StrategistParameters>, parameters: StrategistParameters): Promise<void>;
   /** Build what the module adds to the reports, or return undefined for nothing. */

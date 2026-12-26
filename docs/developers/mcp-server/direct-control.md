@@ -62,6 +62,12 @@ The goal is kept in the save data, so it survives a reload.
 
 The script is joined from five `brief-*.lua` files, because one file would be too long to read. It keeps the known friendships in the save data, so the next brief can say when and how one ended.
 
+## Plan conditions
+
+| Tool | Does | Key inputs |
+| --- | --- | --- |
+| `check-plan-triggers` (host) | Says which conditions of planned tasks are met | `Triggers`: one per line |
+
 ## Rules for a tool
 
 - **Visible facts only.** A tool shows explored tiles, visible units, and met civilizations. A name the player has not met gets the same answer as a name that does not exist. A player can see the land and units of a civilization it has not met. `Direct.knownName` then names it "an unmet civilization".

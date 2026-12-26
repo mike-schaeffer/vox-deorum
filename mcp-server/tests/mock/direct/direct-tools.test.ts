@@ -42,6 +42,7 @@ describe('read tools', () => {
     ['getNukes', {}, []],
     ['explainItem', { Name: 'Settler' }, ['Settler']],
     ['advanceResearchGoal', {}, []],
+    ['checkPlanTriggers', { Triggers: '1\tturn\t\t20\t' }, ['1\tturn\t\t20\t']],
   ] as const)('%s passes its arguments in script order and returns the text', async (key, args, scriptArgs) => {
     const script = mockScript({ Text: 'report' });
     const result = await callToolOnce(getTool(key)! as ToolBase, { PlayerID: 1, ...args });

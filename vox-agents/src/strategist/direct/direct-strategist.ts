@@ -14,7 +14,7 @@ import { SimpleStrategist } from "../agents/simple-strategist.js";
 import type { StrategistParameters } from "../strategy-parameters.js";
 import { recordFailedCalls } from "./failed-calls.js";
 import type { DirectModule } from "./module.js";
-import { directModules } from "./modules.js";
+import { directModules, seatModules } from "./modules.js";
 import { keepsNotes } from "./notes.js";
 import { seatState, type TurnKind } from "./seat-state.js";
 import { buildTurnSupplement, settleTurnSupplement } from "./turn-supplement.js";
@@ -45,7 +45,7 @@ export class DirectStrategist extends SimpleStrategist {
   // @ts-expect-error - narrowing parent literal type to a different literal
   override readonly description = "Sets the strategy, looks at the map and rivals, and gives the orders a human player gives";
 
-  /** Get the system prompt. */
+  /** Get the system prompt, which explains the plans only to a seat that can keep them. */
   public override async getSystem(parameters: StrategistParameters, _input: unknown, context: VoxContext<StrategistParameters>): Promise<string> {
     return renderSystemPrompt(context, "direct-strategist", {
       flavor: parameters.mode === "Flavor", fileMode: fileMode(context), notes: keepsNotes(context), budgets: turnBudgets,
@@ -64,6 +64,19 @@ export class DirectStrategist extends SimpleStrategist {
   /** Add the tools of the modules to the strategic ones. */
   public override getActiveTools(parameters: StrategistParameters): string[] {
     return [...(super.getActiveTools(parameters) ?? []), ...directModules.flatMap(toolNames)];
+  }
+
+  /** Leave out the tools of modules that do not work for this seat. */
+  public override async getRunTools(parameters: StrategistParameters, input: unknown, context: VoxContext<StrategistParameters>): Promise<string[] | undefined> {
+    const tools = await super.getRunTools(parameters, input, context);
+    const active = seatModules(context);
+    const closed = directModules.filter((module) => !active.includes(module)).flatMap(toolNames);
+    return tools?.filter((name) => !closed.includes(name));
+  }
+
+  /** Provide the tools that the modules create themselves. */
+  public override getExtraTools(context: VoxContext<StrategistParameters>): Record<string, Tool> {
+    return Object.assign(super.getExtraTools(context), ...seatModules(context).map((module) => module.createTools?.(context)));
   }
 
   /** Limit the turn by its kind. The files quota does not raise the limit, because the game waits for the turn. */

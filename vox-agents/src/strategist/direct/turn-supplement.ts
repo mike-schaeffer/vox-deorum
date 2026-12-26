@@ -9,15 +9,16 @@ import type { VoxContext } from "../../agents/runtime/vox-context.js";
 import type { StrategistParameters } from "../strategy-parameters.js";
 import { failedCallsReport } from "./failed-calls.js";
 import type { ModuleReport } from "./module.js";
-import { directModules } from "./modules.js";
+import { seatModules } from "./modules.js";
 import { seatState, turnKinds } from "./seat-state.js";
 
 /** Do the upkeep of a turn, build its supplement and set its kind. The text is empty when there is nothing to add. */
 export async function buildTurnSupplement(context: VoxContext<StrategistParameters>, parameters: StrategistParameters): Promise<string> {
-  await Promise.all(directModules.map((module) => module.startTurn?.(context, parameters)));
+  const modules = seatModules(context);
+  await Promise.all(modules.map((module) => module.startTurn?.(context, parameters)));
 
   const reports = [failedCallsReport(context, parameters.turn)];
-  for (const module of directModules) reports.push(await module.report?.(context, parameters));
+  for (const module of modules) reports.push(await module.report?.(context, parameters));
   const shown = reports.filter((report): report is ModuleReport => report !== undefined);
 
   const seat = seatState(context);

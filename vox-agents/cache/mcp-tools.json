@@ -3001,5 +3001,34 @@
         "PlayerID"
       ]
     }
+  },
+  {
+    "name": "check-plan-triggers",
+    "description": "Check whether the conditions of a player's planned tasks are met. The strategist host calls it each turn.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "PlayerID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 21,
+          "description": "ID of the player"
+        },
+        "Triggers": {
+          "type": "string",
+          "description": "One task per line, fields separated by tabs: id, type, item, count, city"
+        }
+      },
+      "required": [
+        "PlayerID",
+        "Triggers"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "_meta": {
+      "autoComplete": [
+        "PlayerID"
+      ]
+    }
   }
 ]

@@ -5,8 +5,12 @@
  * tools and upkeep are defined here; the others have their own files.
  */
 
+import type { VoxContext } from "../../agents/runtime/vox-context.js";
+import type { StrategistParameters } from "../strategy-parameters.js";
 import { briefModule } from "./brief.js";
 import { upkeep, type DirectModule } from "./module.js";
+import { keepsNotes } from "./notes.js";
+import { plansModule } from "./plans.js";
 import { reviewModule } from "./review.js";
 
 /** Look at the map and at other civilizations. */
@@ -47,5 +51,11 @@ export const directModules: DirectModule[] = [
   nukesModule,
   researchModule,
   briefModule,
+  plansModule,
   reviewModule,
 ];
+
+/** The modules that work for a seat. */
+export function seatModules(context: VoxContext<StrategistParameters>): DirectModule[] {
+  return directModules.filter((module) => !module.needsNotes || keepsNotes(context));
+}

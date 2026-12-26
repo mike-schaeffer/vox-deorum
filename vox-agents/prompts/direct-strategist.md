@@ -28,6 +28,10 @@
 {{> direct/research}}
 
 {{> direct/brief}}
+{{#notes}}
+
+{{> direct/plans}}
+{{/notes}}
 
 # Order of work in a turn
 1. If calls failed last turn, your reports end with them. Find the cause before you try again.
