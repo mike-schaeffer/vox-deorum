@@ -13,14 +13,15 @@ export function directContext(): FakeVoxContext {
   const fake = createFakeVoxContext();
   fake.respondWith('renew-mod-lock', { Active: true });
   fake.respondWith('advance-research-goal', { Success: true, Result: 'No research goal is waiting.' });
+  fake.respondWith('get-turn-brief', { Success: true, Result: '# Turn brief\n## Alerts\n- None.' });
   fake.modelOverrides = { default: { provider: 'mock', name: 'mock' } as any };
   return fake;
 }
 
-/** Seat parameters at a turn. */
-export function parametersAt(turn: number): StrategistParameters {
+/** Seat parameters at a turn, with the seat's own player report changed by the test. */
+export function parametersAt(turn: number, own: object = {}): StrategistParameters {
   const players = {
-    '1': { Civilization: 'Rome', Leader: 'Caesar', IsMajor: true },
+    '1': { Civilization: 'Rome', Leader: 'Caesar', IsMajor: true, Era: 'Ancient Era', Cities: 1, ...own },
     '2': { Civilization: 'Egypt', Leader: 'Ramesses', IsMajor: true },
     '3': 'Unmet Major Civilization',
   };

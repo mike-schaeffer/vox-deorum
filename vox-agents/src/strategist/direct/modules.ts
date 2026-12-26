@@ -1,10 +1,13 @@
 /**
  * @module strategist/direct/modules
  *
- * The modules of the direct strategist.
+ * The modules of the direct strategist, in the order their reports appear. The ones that only name
+ * tools and upkeep are defined here; the others have their own files.
  */
 
+import { briefModule } from "./brief.js";
 import { upkeep, type DirectModule } from "./module.js";
+import { reviewModule } from "./review.js";
 
 /** Look at the map and at other civilizations. */
 const viewModule: DirectModule = {
@@ -36,11 +39,13 @@ const researchModule: DirectModule = {
   startTurn: (context, parameters) => upkeep(context, parameters, "advance-research-goal"),
 };
 
-/** Every module. */
+/** Every module, in the order of their reports. */
 export const directModules: DirectModule[] = [
   viewModule,
   citiesModule,
   warModule,
   nukesModule,
   researchModule,
+  briefModule,
+  reviewModule,
 ];

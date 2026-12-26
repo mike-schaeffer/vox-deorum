@@ -6,7 +6,7 @@ Choose it for a seat with `"strategist": "direct-strategist"`, or as "Direct Con
 
 ## Modules
 
-Each ability is a module. A `DirectModule` (`src/strategist/direct/module.ts`) names its tools. Its instructions are the partial `prompts/direct/<module>.md`. The strategist only combines the modules.
+Each ability is a module. A `DirectModule` (`src/strategist/direct/module.ts`) names its tools and can add a report to the turn. Its instructions are the partial `prompts/direct/<module>.md`. The strategist only combines the modules.
 
 | Module | Gives the strategist |
 | --- | --- |
@@ -15,6 +15,8 @@ Each ability is a module. A `DirectModule` (`src/strategist/direct/module.ts`) n
 | War | War, peace, and the army's target |
 | Nukes | Nuclear strikes |
 | Research | A technology goal several steps away |
+| Brief | The turn brief with its alerts |
+| Review | A review of the whole position when something important changed |
 
 To add an ability:
 
@@ -37,13 +39,19 @@ The turn supplement (`src/strategist/direct/turn-supplement.ts`) is the last mes
 
 | Kind | When | Steps | Seconds |
 | --- | --- | --- | --- |
-| Quiet | No call failed last turn | 4 | 60 |
-| Eventful | A call failed last turn | 6 | 120 |
+| Quiet | None of the cases below | 4 | 60 |
+| Eventful | The brief has an urgent alert, or a call failed last turn | 6 | 120 |
+| Review | First turn of a session, a new era, a change in cities, wars, or known civilizations, or 10 turns after the last review | 8 | 180 |
 
 The game waits for the strategist, so a turn must end. On the last step, and on the first step after the time is up, the view tools are closed. All other tools stay open. The time is checked between steps, so a step that is already running finishes first.
 
 The budget also applies with files on. The `quota` of the [files setting](../../workspace/files.md#step-budget) does not raise it.
+A change other than a new era starts a review only three or more turns after the last one.
 
 A supplement stays pending until the strategist decides. A run that starts over because its reports did not fit therefore gets the same supplement again.
 
 Failed calls of a turn appear at the start of the next one with the game's reason, because the final step has no later step in which the model could read them. Calls to a tool that the budget had closed are left out.
+
+## Watched names
+
+Names written as `[[Name]]` in any of the seat's notes except the journal go to `get-turn-brief`, which reports the status of each. The newest notes come first, up to 15 names.

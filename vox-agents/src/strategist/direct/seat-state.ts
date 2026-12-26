@@ -8,8 +8,8 @@
 import type { VoxContext } from "../../agents/runtime/vox-context.js";
 import type { StrategistParameters } from "../strategy-parameters.js";
 
-/** How much a turn needs, from the least: nothing special, or something to act on. */
-export const turnKinds = ["quiet", "eventful"] as const;
+/** How much a turn needs, from the least: nothing special, something urgent, or a review of the whole position. */
+export const turnKinds = ["quiet", "eventful", "review"] as const;
 export type TurnKind = typeof turnKinds[number];
 
 /** A tool call that the game or the tool refused. */

@@ -18,9 +18,18 @@ export type LockKind = typeof lockKinds[number];
 /** Players whose strategist renewed the diplomacy lock since this server started. */
 const diplomacyLocked = new Set<number>();
 
+/** One line of a lock's report. */
+export interface LockReportLine {
+  /** 2 asks the player to check something, 3 is a note. */
+  Level: number;
+  Text: string;
+}
+
 /** The state of one lock for one player. */
 export interface LockState {
   Active: boolean;
+  /** What the lock did before the player's latest turn. */
+  Report: LockReportLine[];
 }
 
 /**
@@ -55,8 +64,9 @@ async function callMod(kind: LockKind, name: string, args: unknown[]): Promise<u
 
 /** Call a lock's function and return the state it reports. */
 async function callLock(kind: LockKind, args: unknown[]): Promise<LockState> {
-  const state = await callMod(kind, `VoxDeorum${kind}Lock`, args) as { Active?: boolean } | undefined;
-  return { Active: state?.Active === true };
+  const state = await callMod(kind, `VoxDeorum${kind}Lock`, args) as { Active?: boolean; Lines?: unknown } | undefined;
+  // An empty Lua table may arrive as an object.
+  return { Active: state?.Active === true, Report: Array.isArray(state?.Lines) ? state.Lines as LockReportLine[] : [] };
 }
 
 /** Renew a lock for a player. */
@@ -67,6 +77,11 @@ export async function renewLock(kind: LockKind, playerID: number): Promise<LockS
     else diplomacyLocked.delete(playerID);
   }
   return state;
+}
+
+/** Read a lock without changing it. */
+export async function readLock(kind: LockKind, playerID: number): Promise<LockState> {
+  return callLock(kind, [playerID]);
 }
 
 /**

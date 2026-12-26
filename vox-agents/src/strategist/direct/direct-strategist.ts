@@ -15,6 +15,7 @@ import type { StrategistParameters } from "../strategy-parameters.js";
 import { recordFailedCalls } from "./failed-calls.js";
 import type { DirectModule } from "./module.js";
 import { directModules } from "./modules.js";
+import { keepsNotes } from "./notes.js";
 import { seatState, type TurnKind } from "./seat-state.js";
 import { buildTurnSupplement, settleTurnSupplement } from "./turn-supplement.js";
 
@@ -25,6 +26,7 @@ import { buildTurnSupplement, settleTurnSupplement } from "./turn-supplement.js"
 export const turnBudgets: Record<TurnKind, { steps: number; seconds: number }> = {
   quiet: { steps: 4, seconds: 60 },
   eventful: { steps: 6, seconds: 120 },
+  review: { steps: 8, seconds: 180 },
 };
 
 /** The names of all tools of a module. */
@@ -46,7 +48,7 @@ export class DirectStrategist extends SimpleStrategist {
   /** Get the system prompt. */
   public override async getSystem(parameters: StrategistParameters, _input: unknown, context: VoxContext<StrategistParameters>): Promise<string> {
     return renderSystemPrompt(context, "direct-strategist", {
-      flavor: parameters.mode === "Flavor", fileMode: fileMode(context), budgets: turnBudgets,
+      flavor: parameters.mode === "Flavor", fileMode: fileMode(context), notes: keepsNotes(context), budgets: turnBudgets,
     });
   }
 

@@ -15,7 +15,7 @@ import type { TurnKind } from "./seat-state.js";
 
 const logger = createLogger("DirectModule");
 
-/** What is added after the turn's reports. */
+/** What a module adds after the turn's reports. */
 export interface ModuleReport {
   text: string;
   /** The kind of turn this report calls for. The highest one sets the turn's budget. */
@@ -35,6 +35,8 @@ export interface DirectModule {
   orderTools?: string[];
   /** Do the module's upkeep in the game before the reports are built. */
   startTurn?(context: VoxContext<StrategistParameters>, parameters: StrategistParameters): Promise<void>;
+  /** Build what the module adds to the reports, or return undefined for nothing. */
+  report?(context: VoxContext<StrategistParameters>, parameters: StrategistParameters): Promise<ModuleReport | undefined>;
 }
 
 /** Call an upkeep tool. A failure is logged and the turn goes on, because each turn repeats the upkeep. */
@@ -43,4 +45,11 @@ export async function upkeep(
 ): Promise<void> {
   const result = await context.callTool(tool, args, parameters);
   if (isFailedToolResult(result)) logger.warn(`${tool} failed on turn ${parameters.turn}: ${extractErrorText(result)}`);
+}
+
+/** The text of a direct-control tool's result, or undefined when the call failed. */
+export function directResultText(result: unknown): string | undefined {
+  if (isFailedToolResult(result)) return undefined;
+  const value = (result as { Result?: unknown })?.Result;
+  return typeof value === "string" ? value : undefined;
 }

@@ -64,6 +64,7 @@ import createGetNukesTool from "./direct/get-nukes.js";
 import createNukeStrikeTool from "./direct/nuke-strike.js";
 import createSetResearchGoalTool from "./direct/set-research-goal.js";
 import createAdvanceResearchGoalTool from "./direct/advance-research-goal.js";
+import createGetTurnBriefTool from "./direct/get-turn-brief.js";
 import type { MCPServer } from "../server.js";
 
 // Tool factory configuration - one line per tool
@@ -135,6 +136,7 @@ const toolFactories = {
     nukeStrike: createNukeStrikeTool,
     setResearchGoal: createSetResearchGoalTool,
     advanceResearchGoal: createAdvanceResearchGoalTool,
+    getTurnBrief: createGetTurnBriefTool,
 } as const;
  
 // Type for the tools object (inferred from factories)

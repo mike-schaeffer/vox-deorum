@@ -1,8 +1,8 @@
 /**
  * @module strategist/direct/turn-supplement
  *
- * What the direct strategist reads after its reports: its failed tool calls. Building it also
- * decides the kind of the turn, which sets the turn's budget.
+ * What the direct strategist reads after its reports: its failed tool calls and what each module
+ * adds. Building it also decides the kind of the turn, which sets the turn's budget.
  */
 
 import type { VoxContext } from "../../agents/runtime/vox-context.js";
@@ -17,6 +17,7 @@ export async function buildTurnSupplement(context: VoxContext<StrategistParamete
   await Promise.all(directModules.map((module) => module.startTurn?.(context, parameters)));
 
   const reports = [failedCallsReport(context, parameters.turn)];
+  for (const module of directModules) reports.push(await module.report?.(context, parameters));
   const shown = reports.filter((report): report is ModuleReport => report !== undefined);
 
   const seat = seatState(context);

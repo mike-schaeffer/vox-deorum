@@ -1,6 +1,7 @@
 /** Tests for the calls to the mod's locks, with the bridge stubbed. */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { LuaFunction } from '../../../src/bridge/lua-function.js';
 import { bridgeManager } from '../../../src/server.js';
 import { getTool } from '../../../src/tools/index.js';
 import { withDealPermit } from '../../../src/utils/lua/mod-locks.js';
@@ -22,8 +23,9 @@ function mockMod(answers: Record<string, unknown>, registered = true) {
   return { call, script };
 }
 
+const report = [{ Level: 2, Text: 'Moscow: the queue was put back.' }];
 const locksOn = {
-  VoxDeorumProductionLock: { Active: true },
+  VoxDeorumProductionLock: { Active: true, Lines: report },
   VoxDeorumDiplomacyLock: { Active: true },
   VoxDeorumDiplomacyLockDealPermit: true,
 };
@@ -56,6 +58,14 @@ describe('renew-mod-lock', () => {
     mockMod({});
     expect(await renew(3, 'Production')).toEqual({ Active: false });
   });
+});
+
+it('get-turn-brief only reads the locks and passes their state to the script', async () => {
+  const { call } = mockMod(locksOn);
+  const script = vi.spyOn(LuaFunction.prototype, 'execute').mockResolvedValue({ success: true, result: { Text: 'brief' } });
+  await callToolOnce(getTool('getTurnBrief')!, { PlayerID: 3, Watch: 'Iron|Rome' });
+  expect(call.mock.calls.map(([, args]) => args)).toEqual([[3], [3]]);
+  expect(script).toHaveBeenCalledExactlyOnceWith(3, 'Iron|Rome', report, true);
 });
 describe('withDealPermit', () => {
   it('opens the permit for the locked party only and closes it after a failure', async () => {

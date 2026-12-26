@@ -2973,5 +2973,33 @@
         "PlayerID"
       ]
     }
+  },
+  {
+    "name": "get-turn-brief",
+    "description": "The state of your empire at the start of your turn, with alerts on what needs a decision: idle or slow production, starving or stagnant cities, unhappiness and its causes, gold, supply, threats near your cities, research and policy queues, resources. Also the current status of names your plans mention. Your turn already starts with it; call it again only after big changes.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "PlayerID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 21,
+          "description": "ID of the player"
+        },
+        "Watch": {
+          "description": "Names to report on (technologies, units, buildings, policies, resources, cities, civilizations), separated by |",
+          "type": "string"
+        }
+      },
+      "required": [
+        "PlayerID"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "_meta": {
+      "autoComplete": [
+        "PlayerID"
+      ]
+    }
   }
 ]
