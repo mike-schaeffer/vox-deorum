@@ -2909,5 +2909,69 @@
         "Turn"
       ]
     }
+  },
+  {
+    "name": "set-research-goal",
+    "description": "Set a technology several steps away as your research goal. Its first missing prerequisite is queued now, and at the start of each of your turns the next one is queued when nothing else is. Use set-research for a single technology that is open now; it does not change the goal.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "PlayerID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 21,
+          "description": "ID of the player"
+        },
+        "Technology": {
+          "type": "string",
+          "description": "Technology name to work toward (None to clear the goal)"
+        },
+        "Rationale": {
+          "type": "string",
+          "description": "Briefly explain why. You will read this later in your action history"
+        },
+        "Turn": {
+          "default": -1,
+          "description": "Source turn for this action (-1 = use server's current turn)",
+          "type": "number"
+        }
+      },
+      "required": [
+        "PlayerID",
+        "Technology",
+        "Rationale"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "_meta": {
+      "autoComplete": [
+        "PlayerID",
+        "Turn"
+      ]
+    }
+  },
+  {
+    "name": "advance-research-goal",
+    "description": "Queue the next technology on the way to a player's research goal when nothing else is queued. The strategist host calls it at the start of each turn.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "PlayerID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 21,
+          "description": "ID of the player"
+        }
+      },
+      "required": [
+        "PlayerID"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "_meta": {
+      "autoComplete": [
+        "PlayerID"
+      ]
+    }
   }
 ]

@@ -12,6 +12,7 @@ export const strategist = agentRegistry.get<StrategistParameters>('direct-strate
 export function directContext(): FakeVoxContext {
   const fake = createFakeVoxContext();
   fake.respondWith('renew-mod-lock', { Active: true });
+  fake.respondWith('advance-research-goal', { Success: true, Result: 'No research goal is waiting.' });
   fake.modelOverrides = { default: { provider: 'mock', name: 'mock' } as any };
   return fake;
 }

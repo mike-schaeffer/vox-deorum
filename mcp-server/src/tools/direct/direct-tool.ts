@@ -58,7 +58,7 @@ export function unpackDirectResult(
   return result;
 }
 
-/** Base class for direct-control tools that only show the game. */
+/** Base class for direct-control tools that return the script's text and leave no history record. They only read, unless a tool says otherwise. */
 export abstract class DirectTextTool extends LuaFunctionTool<string> {
   readonly annotations: ToolAnnotations = { readOnlyHint: true };
   readonly metadata = { autoComplete: ["PlayerID"] };

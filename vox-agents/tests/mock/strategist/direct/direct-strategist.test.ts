@@ -109,10 +109,12 @@ describe('upkeep', () => {
       { Lock: 'Production' },
       { Lock: 'Diplomacy' },
     ]);
+    expect(fake.calls('advance-research-goal')).toHaveLength(1);
   });
 
   it('that fails does not stop the turn', async () => {
     fake.failWith('renew-mod-lock', 'no game');
+    fake.failWith('advance-research-goal', 'no game');
     await expect(supplement(fake, parametersAt(50))).resolves.toBeDefined();
   });
 });

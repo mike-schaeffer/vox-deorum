@@ -45,6 +45,15 @@ Order tools also take a `Rationale` and the optional source `Turn`. The tools ma
 
 `nuke-strike` is the only tool that can wait, because units strike only during their player's turn. It gives up after 9 minutes. It checks the blast again before the launch, because other players may have moved. Its log of past strikes is kept in the save data.
 
+## Research goal
+
+| Tool | Does | Key inputs |
+| --- | --- | --- |
+| `set-research-goal` | Keeps a technology as the goal and queues the first step toward it | `Technology` |
+| `advance-research-goal` (host) | Queues the next step when nothing else is queued | None |
+
+The goal is kept in the save data, so it survives a reload.
+
 ## Rules for a tool
 
 - **Visible facts only.** A tool shows explored tiles, visible units, and met civilizations. A name the player has not met gets the same answer as a name that does not exist. A player can see the land and units of a civilization it has not met. `Direct.knownName` then names it "an unmet civilization".
@@ -61,6 +70,7 @@ A script is the list of files that `directScript` joins, with `helpers.lua` in f
 | `catalog.lua`, `technologies.lua`, `resources.lua` | Names and state of game items |
 | `items.lua`, `status.lua` | What an item needs, and one line on anything the player can name |
 | `save-data.lua` | Values that must survive a reload |
+| `research-goal.lua` | The research goal |
 | `permits.lua` | Permits of the mod's locks |
 | `purchase.lua` | Why the game will not sell an item now |
 | `nuke.lua` | The blast check and the launch |

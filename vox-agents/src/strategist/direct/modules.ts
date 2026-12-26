@@ -30,10 +30,17 @@ const nukesModule: DirectModule = {
   orderTools: ["nuke-strike"],
 };
 
+/** Work toward a technology several steps away. */
+const researchModule: DirectModule = {
+  orderTools: ["set-research-goal"],
+  startTurn: (context, parameters) => upkeep(context, parameters, "advance-research-goal"),
+};
+
 /** Every module. */
 export const directModules: DirectModule[] = [
   viewModule,
   citiesModule,
   warModule,
   nukesModule,
+  researchModule,
 ];

@@ -14,6 +14,7 @@ Each ability is a module. A `DirectModule` (`src/strategist/direct/module.ts`) n
 | Cities | Build options, production, and purchases |
 | War | War, peace, and the army's target |
 | Nukes | Nuclear strikes |
+| Research | A technology goal several steps away |
 
 To add an ability:
 

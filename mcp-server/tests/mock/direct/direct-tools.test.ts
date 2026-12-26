@@ -6,6 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LuaFunction } from '../../../src/bridge/lua-function.js';
 import { bridgeManager } from '../../../src/server.js';
+import { enumMappings } from '../../../src/knowledge/helpers/enum.js';
 import type { KnowledgeStore } from '../../../src/knowledge/store.js';
 import type { ToolBase } from '../../../src/tools/base.js';
 import { getTool } from '../../../src/tools/index.js';
@@ -40,6 +41,7 @@ describe('read tools', () => {
     ['getBuildOptions', { City: 'Moscow' }, ['Moscow']],
     ['getNukes', {}, []],
     ['explainItem', { Name: 'Settler' }, ['Settler']],
+    ['advanceResearchGoal', {}, []],
   ] as const)('%s passes its arguments in script order and returns the text', async (key, args, scriptArgs) => {
     const script = mockScript({ Text: 'report' });
     const result = await callToolOnce(getTool(key)! as ToolBase, { PlayerID: 1, ...args });
@@ -79,6 +81,23 @@ describe('action tools', () => {
     mockScript({ Error: 'not now' });
     await expect(callToolOnce(getTool('declareWar')!, { PlayerID: 1, Target: 'Rome', Rationale: 'r' })).rejects.toThrow('not now');
     expect(actionPushes()).toHaveLength(0);
+  });
+});
+
+describe('set-research-goal', () => {
+  beforeEach(() => { enumMappings.TechID = { 7: 'Philosophy' }; });
+  afterEach(() => { delete (enumMappings as Record<string, unknown>).TechID; });
+
+  it.each([['Philosophy', 7], ['None', -1]])('sends %s as %i', async (Technology, id) => {
+    const script = mockScript({ Text: 'done' });
+    await callToolOnce(getTool('setResearchGoal')!, { PlayerID: 1, Technology, Rationale: 'r' });
+    expect(script.mock.calls[0]).toEqual([1, id]);
+  });
+
+  it('refuses an unknown technology before reaching the game', async () => {
+    const script = mockScript();
+    await expect(callToolOnce(getTool('setResearchGoal')!, { PlayerID: 1, Technology: 'Magic', Rationale: 'r' })).rejects.toThrow('not found');
+    expect(script).not.toHaveBeenCalled();
   });
 });
 

@@ -62,6 +62,8 @@ import createDeclareWarTool from "./direct/declare-war.js";
 import createProposePeaceTool from "./direct/propose-peace.js";
 import createGetNukesTool from "./direct/get-nukes.js";
 import createNukeStrikeTool from "./direct/nuke-strike.js";
+import createSetResearchGoalTool from "./direct/set-research-goal.js";
+import createAdvanceResearchGoalTool from "./direct/advance-research-goal.js";
 import type { MCPServer } from "../server.js";
 
 // Tool factory configuration - one line per tool
@@ -131,6 +133,8 @@ const toolFactories = {
     proposePeace: createProposePeaceTool,
     getNukes: createGetNukesTool,
     nukeStrike: createNukeStrikeTool,
+    setResearchGoal: createSetResearchGoalTool,
+    advanceResearchGoal: createAdvanceResearchGoalTool,
 } as const;
  
 // Type for the tools object (inferred from factories)
