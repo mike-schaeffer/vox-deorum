@@ -143,6 +143,11 @@ function concludedDealsSection(
       framing: getDealExpirySuffix(payload, currentTurn),
     })}`;
   });
+  // Counted here so that the agents do not have to add up gifts from the conversation.
+  const gold = (giverID: number) => concluded
+    .flatMap(({ payload }) => (payload.FromPlayerID === giverID ? payload.FromGives : payload.ToGives) ?? [])
+    .reduce((sum, term) => sum + Number(/^(\d+) Gold$/i.exec(term)?.[1] ?? 0), 0);
+  rows.push(`Lump-sum gold in these turns: ${counterpartCiv} gave ${selfCiv} ${gold(counterpartID)}, and ${selfCiv} gave ${counterpartCiv} ${gold(viewerID)}.`);
   return `## Recently Concluded Deals With ${counterpartCiv} (Last ${window} Turns)\n${rows.join("\n")}`;
 }
 

@@ -121,6 +121,21 @@ describe('buildDiplomacyBackgroundMessage', () => {
     expect(callTool).not.toHaveBeenCalled();
   });
 
+  it('adds up the lump-sum gold each side gave, without gold per turn', async () => {
+    const deal = (FromPlayerID: number, FromGives: string[], ToGives: string[]) =>
+      ({ Type: 'DealMade', FromPlayerID, ToPlayerID: FromPlayerID === 3 ? 1 : 3, FromGives, ToGives, StartTurn: 18 });
+    const { context } = makeContext({
+      'get-diplomatic-events': {
+        '17': [deal(3, ['50 Gold', '5 Gold per Turn'], ['Open Borders'])],
+        '18': [deal(1, ['200 Gold'], ['30 Gold'])],
+      },
+    });
+
+    const out = (await buildDiplomacyBackgroundMessage(context, params, thread())).text;
+
+    expect(out).toMatch(/Rome gave Germany 200\b.*Germany gave Rome 80\b/);
+  });
+
   it('returns no text when every section is empty (but still echoes the players report)', async () => {
     const { context } = makeContext({ 'get-cities': {}, 'get-players': {}, 'get-diplomatic-events': {} });
     const out = await buildDiplomacyBackgroundMessage(context, params, thread());
