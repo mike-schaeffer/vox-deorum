@@ -20,6 +20,7 @@ Each ability is a module. A `DirectModule` (`src/strategist/direct/module.ts`) n
 | Brief | The turn brief with its alerts |
 | Review | A review of the whole position when something important changed |
 | Plans (needs notes) | Written plans and tasks |
+| Study (needs notes) | Answers from the game reference after the turn |
 
 To add an ability:
 
@@ -74,3 +75,7 @@ The host asks `check-plan-triggers` every turn which conditions are met, such as
 `game/plan.json` holds the plans and `game/plan.md` is a copy for the seat's other agents. Every change also adds a line with its reason to the journal. All of them are ordinary note commits, so [a reload rewinds them](../../workspace/store.md).
 
 When the seat's negotiator accepts a deal in which the seat gives something and gets nothing, it adds a task to check on the deal after 10 turns.
+
+## Study after the turn
+
+The model does not read the game reference while the game waits. It calls `call-study-researcher` with up to three questions. The `study-researcher` agent runs [detached](../../framework/runs.md), reads the reference and the records with `bash`, and returns its answer to `game/study.json`. The next turn that starts after that shows the answer once, and `game/study.md` keeps all of them. A reload cancels a running study.

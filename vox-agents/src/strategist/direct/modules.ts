@@ -12,6 +12,7 @@ import { upkeep, type DirectModule } from "./module.js";
 import { keepsNotes } from "./notes.js";
 import { plansModule } from "./plans.js";
 import { reviewModule } from "./review.js";
+import { studyModule } from "./study.js";
 
 /** Look at the map and at other civilizations. */
 const viewModule: DirectModule = {
@@ -52,6 +53,7 @@ export const directModules: DirectModule[] = [
   researchModule,
   briefModule,
   plansModule,
+  studyModule,
   reviewModule,
 ];
 

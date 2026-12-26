@@ -13,6 +13,7 @@ import { SimpleStrategistBriefed } from "../../strategist/agents/simple-strategi
 import { SimpleBriefer } from "../../briefer/simple-briefer.js";
 import { SpecializedBriefer } from "../../briefer/specialized-briefer.js";
 import { DirectStrategist } from "../../strategist/direct/direct-strategist.js";
+import { StudyResearcher } from "../../strategist/direct/study.js";
 import { NoneStrategist } from "../../strategist/agents/none-strategist.js";
 import { NullStrategist } from "../../strategist/agents/null-strategist.js";
 import { HumanStrategist } from "../../strategist/agents/human-strategist.js";
@@ -114,6 +115,7 @@ class AgentRegistry {
     this.register(new SimpleStrategistStaffed());
     this.register(new SimpleStrategistLearned());
     this.register(new DirectStrategist());
+    this.register(new StudyResearcher());
     this.register(new NoneStrategist());
     this.register(new NullStrategist());
     this.register(new HumanStrategist());

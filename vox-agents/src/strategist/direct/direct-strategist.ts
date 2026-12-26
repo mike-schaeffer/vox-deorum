@@ -45,6 +45,8 @@ export class DirectStrategist extends SimpleStrategist {
   // @ts-expect-error - narrowing parent literal type to a different literal
   override readonly description = "Sets the strategy, looks at the map and rivals, and gives the orders a human player gives";
 
+  public override modelDependencies = directModules.flatMap(({ agents }) => agents ?? []);
+
   /** Get the system prompt, which explains the plans only to a seat that can keep them. */
   public override async getSystem(parameters: StrategistParameters, _input: unknown, context: VoxContext<StrategistParameters>): Promise<string> {
     return renderSystemPrompt(context, "direct-strategist", {

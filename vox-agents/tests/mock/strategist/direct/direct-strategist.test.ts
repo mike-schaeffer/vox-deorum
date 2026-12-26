@@ -121,7 +121,7 @@ describe('upkeep', () => {
 });
 
 describe('modules that need notes', () => {
-  const noteTools = ['update-plan', 'plan-tasks'];
+  const noteTools = ['update-plan', 'plan-tasks', 'call-study-researcher'];
 
   it('are left out for a seat without writable notes', async () => {
     const parameters = parametersAt(50);

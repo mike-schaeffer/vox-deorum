@@ -34,6 +34,8 @@ export interface DirectModule {
   viewTools?: string[];
   /** Tools that give orders or write notes. */
   orderTools?: string[];
+  /** Agents the tools call. */
+  agents?: string[];
   /** Whether the module works only for a seat with writable notes. */
   needsNotes?: boolean;
   /** Create the tools that are not MCP tools. */

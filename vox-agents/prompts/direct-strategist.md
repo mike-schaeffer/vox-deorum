@@ -31,6 +31,8 @@
 {{#notes}}
 
 {{> direct/plans}}
+
+{{> direct/study}}
 {{/notes}}
 
 # Order of work in a turn

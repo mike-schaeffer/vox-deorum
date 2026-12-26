@@ -34,7 +34,7 @@ Prose stays in the files. `getSystem` passes only data and flags:
 | Negotiator | `leader`, `civilization`, a `teammate` section, and `coopWarLabel` (the joint-war term name from the deal schema) |
 | Diplomatic analyst and summarizer | `leader` and `civilization` |
 | Talkative telepathist | `leader`, `civilization`, and an inverted `special` section around the tools passage |
-| Simple and specialized briefers, keyword librarian, evaluator strategist | Nothing |
+| Simple and specialized briefers, keyword librarian, study researcher, evaluator strategist | Nothing |
 
 ### Rendering rules
 
