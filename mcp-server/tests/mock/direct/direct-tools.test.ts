@@ -59,6 +59,9 @@ describe('action tools', () => {
   it.each([
     ['setCityProduction', { City: 'Moscow', Item: 'Settler' }, ['Moscow', 'Settler', 'replace'], 'production'],
     ['buyInCity', { City: 'Moscow', Item: 'Archer', Currency: 'faith' }, ['Moscow', 'Archer', 'faith'], 'purchase'],
+    ['focusArmy', { Target: 'Rome' }, ['Rome'], 'army-focus'],
+    ['declareWar', { Target: 'Rome' }, ['Rome'], 'war'],
+    ['proposePeace', { Target: 'Rome' }, ['Rome'], 'peace'],
   ] as const)('%s records the action without a replay message', async (key, args, scriptArgs, actionType) => {
     const script = mockScript({ Text: 'long text', Summary: 'short' });
     const result = await callToolOnce(getTool(key)! as ToolBase, { PlayerID: 1, ...args, Rationale: 'because', Turn: 9 });
@@ -73,15 +76,17 @@ describe('action tools', () => {
 
   it('records nothing when the game refuses', async () => {
     mockScript({ Error: 'not now' });
-    await expect(callToolOnce(getTool('buyInCity')!, { PlayerID: 1, City: 'Rome', Item: 'Worker', Rationale: 'r' })).rejects.toThrow('not now');
+    await expect(callToolOnce(getTool('declareWar')!, { PlayerID: 1, Target: 'Rome', Rationale: 'r' })).rejects.toThrow('not now');
     expect(actionPushes()).toHaveLength(0);
   });
 });
 
 describe('script targets', () => {
   it.each([
+    ['declareWar', { Target: 'Rome', Rationale: 'r' }, 'client'],
     ['buyInCity', { City: 'Rome', Item: 'Worker', Rationale: 'r' }, 'client'],
     ['getFront', { Civilization: 'Rome' }, 'gameplay'],
+    ['proposePeace', { Target: 'Rome', Rationale: 'r' }, 'gameplay'],
   ] as const)('%s registers its script in the context it needs', async (key, args, target) => {
     const run = vi.spyOn(bridgeManager, 'executeLuaScript').mockResolvedValue({ success: true, result: true });
     vi.spyOn(bridgeManager, 'callLuaFunction').mockResolvedValue({ success: true, result: { Text: 'ok' } });

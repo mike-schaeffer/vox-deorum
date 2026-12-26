@@ -11,6 +11,7 @@
  */
 
 import { LuaFunction } from "../../bridge/lua-function.js";
+import { withDealPermit } from "../../utils/lua/mod-locks.js";
 import { createLogger } from "../../utils/logger.js";
 import type { TradeItem, PromiseTerm } from "./deal-schema.js";
 
@@ -260,7 +261,8 @@ export async function inspectDeal(
   // the DLL, and CvConnectionService::ConvertJsonToLuaValue maps a JSON null to lua_pushnil — so
   // the fifth argument still lands in `proposedPromises` while `enact` is nil. (A JS `undefined`
   // happens to serialize to the same null, but relying on that is implicit; null says it outright.)
-  const response = await inspectDealFunction().execute(playerAID, playerBID, proposedItems, null, promises);
+  const response = await withDealPermit([playerAID, playerBID],
+    () => inspectDealFunction().execute(playerAID, playerBID, proposedItems, null, promises));
 
   if (!response.success || response.result === undefined || response.result === null) {
     logger.error(`inspect-deal failed for players ${playerAID}/${playerBID}`, { error: response.error });
@@ -299,7 +301,8 @@ export async function enactDeal(
   items: TradeItem[],
   promises: PromiseTerm[]
 ): Promise<EnactDealResult | null> {
-  const response = await inspectDealFunction().execute(playerAID, playerBID, items, { promises });
+  const response = await withDealPermit([playerAID, playerBID],
+    () => inspectDealFunction().execute(playerAID, playerBID, items, { promises }));
 
   if (!response.success || response.result === undefined || response.result === null) {
     logger.error(`enact-deal failed for players ${playerAID}/${playerBID}`, { error: response.error });

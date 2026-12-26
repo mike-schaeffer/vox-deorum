@@ -47,6 +47,9 @@ LuaEvents.VoxDeorumAction(playerID, turn, actionType, summary, rationale)
 | `status-quo`    | Decision to maintain current direction      |
 | `production`    | City production order                       |
 | `purchase`      | Purchase in a city                          |
+| `army-focus`    | Area the army concentrates on               |
+| `war`           | Declaration of war                          |
+| `peace`         | Peace offer and its answer                  |
 
 ## Turn Tracking
 

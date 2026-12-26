@@ -34,6 +34,7 @@
     <File md5="5D7335597E59C93C21783DDB3335B80C" import="0">Lua/VoxDeorumTest.lua</File>
     <File md5="82203C7C1AE4CCB19FED6949DC07C089" import="1">Lua/VoxDeorumReference.lua</File>
     <File md5="38DCB8D5A9A99D4D10BABC89512B0F19" import="0">Lua/VoxDeorumProductionLock.lua</File>
+    <File md5="4590EDE5B517C3E429AB337F22D26B07" import="0">Lua/VoxDeorumDiplomacyLock.lua</File>
     <File md5="6A81D25D48634A30D3435A7D2DB35553" import="1">UI/HumanControl/VoxDeorumHumanPanel.lua</File>
     <File md5="6452B033FCDA2F344C0E4D046440F5D5" import="0">UI/HumanControl/VoxDeorumHumanPanel.xml</File>
     <File md5="ACFDDB368B9EA8F33794CED7A289F211" import="1">UI/HumanControl/VoxDeorumHumanTrigger.lua</File>
@@ -79,6 +80,10 @@
     <EntryPoint type="InGameUIAddin" file="Lua/VoxDeorumProductionLock.lua">
       <Name>VoxDeorumProductionLock</Name>
       <Description>Keeps production queues chosen by a direct-control strategist (idle without one)</Description>
+    </EntryPoint>
+    <EntryPoint type="InGameUIAddin" file="Lua/VoxDeorumDiplomacyLock.lua">
+      <Name>VoxDeorumDiplomacyLock</Name>
+      <Description>Keeps wars and friendships decided by a direct-control strategist (idle without one)</Description>
     </EntryPoint>
     <EntryPoint type="InGameUIAddin" file="UI/HumanControl/VoxDeorumHumanPanel.xml">
       <Name>VoxDeorumHumanPanel</Name>

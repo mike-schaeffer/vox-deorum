@@ -20,13 +20,14 @@ flowchart TB
     BR --> CAP["Capture pipeline<br/>Render:* events"]
 ```
 
-Four Lua files carry the hooks and scripts described here:
+Five Lua files carry the hooks and scripts described here:
 
 | Script | Loaded as | Role |
 | --- | --- | --- |
 | `Lua/VoxDeorumTest.lua` | `InGameUIAddin` | Reference observer for the events below, and the forwarder for render events. |
 | `Lua/VoxDeorumReference.lua` | Client include | Registers `VoxDeorumReferenceTooltips` when the MCP server includes it. |
 | `Lua/VoxDeorumProductionLock.lua` | `InGameUIAddin` | Keeps the in-game AI from replacing a directly controlled player's production. |
+| `Lua/VoxDeorumDiplomacyLock.lua` | `InGameUIAddin` | Keeps the in-game AI from starting that player's wars and ending its friendships. |
 | `Mapscripts/Vox_Deorum.lua` | `MapScript` | Reproducible research map. Runs once at world generation. |
 
 The interactive screens are documented on their own pages ([diplomacy-panel.md](diplomacy-panel.md), [deal-screen.md](deal-screen.md)).
@@ -114,17 +115,21 @@ The script loads Community Patch's `InfoTooltipInclude` and `TechHelpInclude`, w
 
 ## The direct-control locks
 
-An AI-controlled player's in-game AI acts at the start of each turn, after the strategist decided. A lock keeps it from undoing the [orders](../mcp-server/direct-control.md) of a directly controlled player. It is a standalone Lua addin that does nothing for a player without a lock.
+An AI-controlled player's in-game AI acts at the start of each turn, after the strategist decided. The locks keep it from undoing the [orders](../mcp-server/direct-control.md) of a directly controlled player. Each is a standalone Lua addin that does nothing for a player without a lock.
 
 | Function | Arguments | Returns |
 | --- | --- | --- |
 | `VoxDeorumProductionLock` | `playerID`, and `true` to renew, `false` to release, or nothing to read | `Active`, and `Lines` that say what the lock did before the latest turn |
+| `VoxDeorumDiplomacyLock` | `playerID`, and `true` to renew, `false` to release, or nothing to read | `Active` |
+| `VoxDeorumDiplomacyLockDealPermit` | A list of player IDs, and whether the permit starts or ends | Nothing |
 
 A lock registers its functions when the MCP server fires its `VoxDeorum<Name>LockRegister` event after a first `INVALID_FUNCTION`. Registering them while the addin loads would crash the game, as with the reference tooltips. A lock lasts three turns of its player after each renewal and is kept in the save.
 
 A headless game loads no addins, and its `LuaEvents` do nothing. The registration script then gives the lock's events a working implementation and includes the lock's file, so the lock starts with its first renewal instead of with the game.
 
 **Production.** While the game processes the start of the player's turn, the addin answers the `CityCanTrain`, `CityCanConstruct`, `CityCanCreate`, and `CityCanMaintain` events so that a city can choose only the item its queue expects next. After production it puts back the part of the queue that the AI cleared. A strategist's tool that runs in that time holds a permit through `VoxDeorumProductionLockPermit`. The game asks these events very often, so the handlers listen only while a lock is on.
+
+**Diplomacy.** `IsAbleToDeclareWar` is refused for wars the AI wants to start. It is allowed during the player's own pause, for a joint war already agreed, and while a tool or a deal holds a permit. Wars that follow from defensive pacts and city-state alliances are game rules and go ahead. For friendships and denouncements, which have no event, the addin raises the AI's opinion just enough while its diplomacy runs. A negative `Public` value from `set-relationship` turns that off toward one civilization.
 
 ## The map script
 

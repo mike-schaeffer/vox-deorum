@@ -12,5 +12,7 @@ local function withPermit(event, pid, step)
   if not ok then error(result, 0) end
   return result
 end
+-- For a check or an action that may start a war.
+function Direct.withWarPermit(pid, step) return withPermit("VoxDeorumDiplomacyLockPermit", pid, step) end
 -- For a check or a change of what a city builds or buys.
 function Direct.withProductionPermit(pid, step) return withPermit("VoxDeorumProductionLockPermit", pid, step) end

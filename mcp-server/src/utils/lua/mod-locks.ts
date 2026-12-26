@@ -1,8 +1,9 @@
 /**
- * Calls to the production lock of the Vox Deorum mod (`civ5-mod/Lua/VoxDeorumProductionLock.lua`).
+ * Calls to the locks of the Vox Deorum mod (`civ5-mod/Lua/VoxDeorumProductionLock.lua` and
+ * `VoxDeorumDiplomacyLock.lua`).
  *
- * The lock keeps the in-game AI of a directly controlled player from replacing the production queues
- * its strategist chose. It lapses when it is not renewed for a few turns.
+ * The locks keep the in-game AI of a directly controlled player from undoing its strategist's
+ * production queues, wars and friendships. A lock lapses when it is not renewed for a few turns.
  */
 
 import { bridgeManager } from "../../server.js";
@@ -11,8 +12,11 @@ import { createLogger } from "../logger.js";
 const logger = createLogger("ModLocks");
 
 /** The locks the mod has. */
-export const lockKinds = ["Production"] as const;
+export const lockKinds = ["Production", "Diplomacy"] as const;
 export type LockKind = typeof lockKinds[number];
+
+/** Players whose strategist renewed the diplomacy lock since this server started. */
+const diplomacyLocked = new Set<number>();
 
 /** The state of one lock for one player. */
 export interface LockState {
@@ -57,5 +61,26 @@ async function callLock(kind: LockKind, args: unknown[]): Promise<LockState> {
 
 /** Renew a lock for a player. */
 export async function renewLock(kind: LockKind, playerID: number): Promise<LockState> {
-  return callLock(kind, [playerID, true]);
+  const state = await callLock(kind, [playerID, true]);
+  if (kind === "Diplomacy") {
+    if (state.Active) diplomacyLocked.add(playerID);
+    else diplomacyLocked.delete(playerID);
+  }
+  return state;
+}
+
+/**
+ * Run the check or signing of a deal while its locked parties may go to war, so a war the strategist
+ * agreed to in the deal is legal. Without a locked party the step runs directly.
+ */
+export async function withDealPermit<T>(playerIDs: number[], step: () => Promise<T>): Promise<T> {
+  const locked = playerIDs.filter(playerID => diplomacyLocked.has(playerID));
+  if (locked.length === 0) return step();
+  const permit = (on: boolean) => callMod("Diplomacy", "VoxDeorumDiplomacyLockDealPermit", [locked, on]);
+  await permit(true);
+  try {
+    return await step();
+  } finally {
+    await permit(false);
+  }
 }

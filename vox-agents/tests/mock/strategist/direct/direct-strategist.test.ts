@@ -78,6 +78,7 @@ describe('turn budgets', () => {
     const last = await toolsAfter(turnBudgets.quiet.steps - 1);
     expect(last).toContain('keep-status-quo');
     expect(last).toContain('set-city-production');
+    expect(last).toContain('declare-war');
     expect(last).not.toContain('get-map-area');
   });
 
@@ -106,6 +107,7 @@ describe('upkeep', () => {
     await supplement(fake, parametersAt(50));
     expect(fake.calls('renew-mod-lock').map(({ args }) => args)).toEqual([
       { Lock: 'Production' },
+      { Lock: 'Diplomacy' },
     ]);
   });
 

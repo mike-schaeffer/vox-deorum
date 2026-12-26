@@ -27,6 +27,15 @@ Order tools also take a `Rationale` and the optional source `Turn`. The tools ma
 | `buy-in-city` | Buys an item at once | `City`, `Item`, `Currency?`: `gold` or `faith` |
 | `renew-mod-lock` (host) | Keeps the in-game AI from replacing the queues, see [the locks](#why-the-mod-needs-locks) | `Lock`: `Production` |
 
+## War and peace
+
+| Tool | Does | Key inputs |
+| --- | --- | --- |
+| `focus-army` | Makes an area a priority zone of the tactical AI for about 5 turns | `Target` |
+| `declare-war` | Declares war | `Target` |
+| `propose-peace` | Offers peace without other terms to an AI civilization, which decides for itself | `Target` |
+| `renew-mod-lock` (host) | Keeps the in-game AI from starting wars and ending friendships, see [the locks](#why-the-mod-needs-locks) | `Lock`: `Diplomacy` |
+
 ## Rules for a tool
 
 - **Visible facts only.** A tool shows explored tiles, visible units, and met civilizations. A name the player has not met gets the same answer as a name that does not exist. A player can see the land and units of a civilization it has not met. `Direct.knownName` then names it "an unmet civilization".
@@ -50,8 +59,9 @@ A script is the list of files that `directScript` joins, with `helpers.lua` in f
 An AI-controlled seat keeps its in-game AI, which acts at the start of each of the player's turns, after the strategist gave its orders. Without protection it undoes them:
 
 - Cities choose their production again when a war starts or ends, when a strategy changes, and when their specialization changes. The new choice clears the queue.
+- The diplomacy AI starts wars, ends friendships, and denounces by its own opinion.
 
-An addin in the mod stops that for directly controlled players.
+Two addins in the mod stop that for directly controlled players.
 [The mod guide](../civ5-mod/lua-hooks.md#the-direct-control-locks) describes how.
 
 A lock is a lease. Each renewal lasts three turns of the player, and the lock lapses without one. A save that is continued without the strategist, or a seat whose [pacing](../vox-agents/agents/strategists/player-loop.md) skips more than three turns, therefore returns to the in-game AI. There is nothing to switch off.
@@ -59,5 +69,7 @@ A lock is a lease. Each renewal lasts three turns of the player, and the lock la
 A lock can be on while the strategist works, because it decides between the player's turns. A script therefore needs a permit from `permits.lua`, which works only in the `client` target:
 
 - `Direct.withProductionPermit` for a check or a change of what a city builds.
+- `Direct.withWarPermit` for a check or an action that may start a war.
 
 `mcp-server/src/utils/lua/mod-locks.ts` calls the locks. A player's turn goes on when the mod does not answer.
+`withDealPermit` in the same file lets `inspect-deal` and deal enactment include a war that a locked player agreed to.

@@ -18,8 +18,15 @@ const citiesModule: DirectModule = {
   startTurn: (context, parameters) => upkeep(context, parameters, "renew-mod-lock", { Lock: "Production" }),
 };
 
+/** Decide war and peace, point the army, and keep the in-game AI from doing it by itself. */
+const warModule: DirectModule = {
+  orderTools: ["focus-army", "declare-war", "propose-peace"],
+  startTurn: (context, parameters) => upkeep(context, parameters, "renew-mod-lock", { Lock: "Diplomacy" }),
+};
+
 /** Every module. */
 export const directModules: DirectModule[] = [
   viewModule,
   citiesModule,
+  warModule,
 ];

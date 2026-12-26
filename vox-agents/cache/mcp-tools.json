@@ -2711,5 +2711,125 @@
         "PlayerID"
       ]
     }
+  },
+  {
+    "name": "focus-army",
+    "description": "Point the in-game tactical AI at an area: it treats the area within 2 tiles of the target as a priority zone for about 5 turns and sends units there to attack or defend. Use it on the enemy city you want taken first, or on your own city under threat. Call it again to keep the focus. It does not declare war.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "PlayerID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 21,
+          "description": "ID of the player"
+        },
+        "Target": {
+          "type": "string",
+          "description": "A city name (yours or a known foreign city) or coordinates as \"X,Y\""
+        },
+        "Rationale": {
+          "type": "string",
+          "description": "Briefly explain why. You will read this later in your action history"
+        },
+        "Turn": {
+          "default": -1,
+          "description": "Source turn for this action (-1 = use server's current turn)",
+          "type": "number"
+        }
+      },
+      "required": [
+        "PlayerID",
+        "Target",
+        "Rationale"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "_meta": {
+      "autoComplete": [
+        "PlayerID",
+        "Turn"
+      ]
+    }
+  },
+  {
+    "name": "declare-war",
+    "description": "Declare war on a civilization or city-state you have met, if the game allows it now (no running peace treaty). Allies and defensive pacts may join the war; the result lists them. After the declaration the in-game AI fights the war: also call focus-army on your first target and set-relationship with a negative value so the AI does not make peace too early. A surprise war gives a large warmonger penalty with everyone.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "PlayerID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 21,
+          "description": "ID of the player"
+        },
+        "Target": {
+          "type": "string",
+          "description": "Civilization name, leader name or city-state name"
+        },
+        "Rationale": {
+          "type": "string",
+          "description": "Briefly explain why. You will read this later in your action history"
+        },
+        "Turn": {
+          "default": -1,
+          "description": "Source turn for this action (-1 = use server's current turn)",
+          "type": "number"
+        }
+      },
+      "required": [
+        "PlayerID",
+        "Target",
+        "Rationale"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "_meta": {
+      "autoComplete": [
+        "PlayerID",
+        "Turn"
+      ]
+    }
+  },
+  {
+    "name": "propose-peace",
+    "description": "Offer a white peace (peace and nothing else) to a major AI civilization you are at war with. Their in-game AI answers as it answers a human player: it accepts only when it wants to end the war (never in the first 5 turns) and does not demand more than a white peace. Accepted, the war ends at once and a peace treaty forbids a new war for some turns. Refused, the war goes on. Either way the offer and the answer are recorded in your actions. The answer does not change within a turn. Peace with a human player goes through your conversation with them.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "PlayerID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 21,
+          "description": "ID of the player"
+        },
+        "Target": {
+          "type": "string",
+          "description": "Civilization or leader name of the AI civilization you are at war with"
+        },
+        "Rationale": {
+          "type": "string",
+          "description": "Briefly explain why. You will read this later in your action history"
+        },
+        "Turn": {
+          "default": -1,
+          "description": "Source turn for this action (-1 = use server's current turn)",
+          "type": "number"
+        }
+      },
+      "required": [
+        "PlayerID",
+        "Target",
+        "Rationale"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "_meta": {
+      "autoComplete": [
+        "PlayerID",
+        "Turn"
+      ]
+    }
   }
 ]

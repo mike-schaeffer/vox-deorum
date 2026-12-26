@@ -12,6 +12,7 @@ Each ability is a module. A `DirectModule` (`src/strategist/direct/module.ts`) n
 | --- | --- |
 | View | The map, distances, a rival's front, and a comparison of strength |
 | Cities | Build options, production, and purchases |
+| War | War, peace, and the army's target |
 
 To add an ability:
 

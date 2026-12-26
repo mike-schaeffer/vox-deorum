@@ -57,6 +57,9 @@ import createExplainItemTool from "./direct/explain-item.js";
 import createSetCityProductionTool from "./direct/set-city-production.js";
 import createBuyInCityTool from "./direct/buy-in-city.js";
 import createRenewModLockTool from "./direct/renew-mod-lock.js";
+import createFocusArmyTool from "./direct/focus-army.js";
+import createDeclareWarTool from "./direct/declare-war.js";
+import createProposePeaceTool from "./direct/propose-peace.js";
 import type { MCPServer } from "../server.js";
 
 // Tool factory configuration - one line per tool
@@ -121,6 +124,9 @@ const toolFactories = {
     setCityProduction: createSetCityProductionTool,
     buyInCity: createBuyInCityTool,
     renewModLock: createRenewModLockTool,
+    focusArmy: createFocusArmyTool,
+    declareWar: createDeclareWarTool,
+    proposePeace: createProposePeaceTool,
 } as const;
  
 // Type for the tools object (inferred from factories)
